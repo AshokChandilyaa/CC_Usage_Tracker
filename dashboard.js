@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-// â”€â”€â”€ CLI args â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── CLI args ────────────────────────────────────────────────────────────────
 const args = process.argv.slice(2);
 function getArg(flag, def) {
   const i = args.indexOf(flag);
@@ -23,7 +23,7 @@ const AUTO_OPEN    = args.includes('--open');
 const SERVE_MODE   = args.includes('--serve');
 const SERVE_PORT   = parseInt(getArg('--port', '3000'), 10);
 
-// â”€â”€â”€ Anthropic Pricing (per 1M tokens)  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Anthropic Pricing (per 1M tokens)  ──────────────────────────────────────
 // Source: https://www.anthropic.com/pricing  (update as needed)
 const PRICING = {
   default: { input: 3.00, output: 15.00, cacheWrite: 3.75, cacheRead: 0.30 },
@@ -65,9 +65,9 @@ function getWeekNumber(d) {
   return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
 }
 
-// â”€â”€â”€ Scan and aggregate â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Scan and aggregate ───────────────────────────────────────────────────────
 function decodeProjectName(dirName) {
-  // e.g. "C--Users-AG192-source-repos-Beca-Proposal-Writer" â†’ "Beca-Proposal-Writer"
+  // e.g. "C--Users-AG192-source-repos-Beca-Proposal-Writer" → "Beca-Proposal-Writer"
   // Strip the drive/user prefix, keep the meaningful tail
   let name = dirName
     .replace(/^[A-Za-z]--Users-[^-]+-/, '') // remove C--Users-<user>-
@@ -298,7 +298,7 @@ for (const projDir of projectDirs) {
   }
 }
 
-// â”€â”€â”€ Compute totals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Compute totals ───────────────────────────────────────────────────────────
 let totalCost = 0, totalInput = 0, totalOutput = 0, totalCacheWrite = 0, totalCacheRead = 0;
 const projectList = Object.values(projects).sort((a, b) => b.totalCostUSD - a.totalCostUSD);
 
@@ -349,10 +349,10 @@ console.log(`Total estimated cost: $${totalCost.toFixed(4)}`);
 console.log(`Total input tokens:   ${totalInput.toLocaleString()}`);
 console.log(`Total output tokens:  ${totalOutput.toLocaleString()}`);
 
-// â”€â”€â”€ HTML generation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── HTML generation ──────────────────────────────────────────────────────────
 const fmtCost  = v => `$${v.toFixed(4)}`;
 const fmtK     = v => v >= 1_000_000 ? `${(v/1_000_000).toFixed(2)}M` : v >= 1_000 ? `${(v/1_000).toFixed(1)}K` : String(v);
-const fmtDate  = d => d ? d.toLocaleDateString('en-NZ', { day:'2-digit', month:'short', year:'numeric' }) : 'â€”';
+const fmtDate  = d => d ? d.toLocaleDateString('en-NZ', { day:'2-digit', month:'short', year:'numeric' }) : '—';
 const fmtPct   = (v, t) => t ? `${((v/t)*100).toFixed(1)}%` : '0%';
 const escHtml  = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
@@ -366,13 +366,13 @@ for (const p of projectList) {
 allSessions.sort((a, b) => b.costUSD - a.costUSD);
 
 const sessionRows = allSessions.slice(0, 500).map(s => {
-  const start = s.startTime ? s.startTime.toLocaleString('en-NZ') : 'â€”';
-  const dur   = s.durationMins > 0 ? `${s.durationMins}m` : 'â€”';
+  const start = s.startTime ? s.startTime.toLocaleString('en-NZ') : '—';
+  const dur   = s.durationMins > 0 ? `${s.durationMins}m` : '—';
   const dateKey = s.startTime ? s.startTime.toISOString().slice(0, 10) : '';
   return `<tr data-project="${escHtml(s.projectName)}" data-date="${dateKey}">
-    <td class="mono small">${escHtml(s.id.slice(0,8))}â€¦</td>
+    <td class="mono small">${escHtml(s.id.slice(0,8))}…</td>
     <td>${escHtml(s.projectName)}</td>
-    <td class="mono small">${escHtml(s.model || 'â€”')}</td>
+    <td class="mono small">${escHtml(s.model || '—')}</td>
     <td class="right">${fmtK(s.inputTokens)}</td>
     <td class="right">${fmtK(s.outputTokens)}</td>
     <td class="right">${fmtK(s.cacheWriteTokens)}</td>
@@ -391,10 +391,10 @@ const projectRows = projectList.map(p => {
     <td class="right cost">${fmtCost(p.totalCostUSD)}</td>
     <td class="right">${fmtPct(p.totalCostUSD, totalCost)}</td>
     <td class="right">${p.cacheHitRate.toFixed(1)}%</td>
-    <td class="right">${p.costPerTurn > 0 ? '$' + p.costPerTurn.toFixed(4) : 'â€”'}</td>
-    <td class="right">${p.avgSessionDurationMins > 0 ? p.avgSessionDurationMins + 'm' : 'â€”'}</td>
+    <td class="right">${p.costPerTurn > 0 ? '$' + p.costPerTurn.toFixed(4) : '—'}</td>
+    <td class="right">${p.avgSessionDurationMins > 0 ? p.avgSessionDurationMins + 'm' : '—'}</td>
     <td class="right">${p.activeDays}</td>
-    <td class="right">${p.daysSinceLastSession !== null ? p.daysSinceLastSession + 'd' : 'â€”'}</td>
+    <td class="right">${p.daysSinceLastSession !== null ? p.daysSinceLastSession + 'd' : '—'}</td>
     <td class="small">${fmtDate(p.lastSeen)}</td>
   </tr>`;
 }).join('\n');
@@ -469,8 +469,8 @@ const globalTurns    = allSessions.reduce((s, x) => s + x.turnCount, 0);
 const globalCacheHit = (totalInput + totalCacheRead) > 0
   ? (totalCacheRead / (totalInput + totalCacheRead) * 100).toFixed(1)
   : '0.0';
-const globalCptStr   = globalTurns > 0 ? '$' + (totalCost / globalTurns).toFixed(4) : 'â€”';
-const globalOIRatio  = totalInput > 0 ? (totalOutput / totalInput).toFixed(2) : 'â€”';
+const globalCptStr   = globalTurns > 0 ? '$' + (totalCost / globalTurns).toFixed(4) : '—';
+const globalOIRatio  = totalInput > 0 ? (totalOutput / totalInput).toFixed(2) : '—';
 const withDurAll     = allSessions.filter(s => s.durationMins > 0);
 const globalAvgDur   = withDurAll.length
   ? Math.round(withDurAll.reduce((s, x) => s + x.durationMins, 0) / withDurAll.length)
@@ -482,7 +482,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claude Code â€” Token &amp; Cost Dashboard</title>
+<title>Claude Code — Token &amp; Cost Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"><\/script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -563,13 +563,13 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>ðŸ¤– Claude Code â€” Token &amp; Cost Dashboard</h1>
+  <h1>🤖 Claude Code — Token &amp; Cost Dashboard</h1>
   <span>Generated: ${generatedAt}</span>
 </header>
 <div class="container">
 
   <!-- Active project banner -->
-  <div id="activeBanner">Viewing: <strong id="activeBannerName"></strong><span onclick="selectProject(null)" title="Clear filter">Ã—</span></div>
+  <div id="activeBanner">Viewing: <strong id="activeBannerName"></strong><span onclick="selectProject(null)" title="Clear filter">Ãƒ—</span></div>
 
   <!-- Filter bar: project + date range -->
   <div class="proj-filter-bar" style="flex-wrap:wrap;gap:14px">
@@ -577,7 +577,7 @@ const html = `<!DOCTYPE html>
       <label for="projSelect">Project:</label>
       <select id="projSelect" onchange="selectProject(this.value || null)">
         <option value="">All Projects (${projectList.length})</option>
-        ${projectList.map(p => `<option value="${escHtml(p.name)}">${escHtml(p.name)} â€” ${fmtCost(p.totalCostUSD)} (${p.sessions.length} sessions)</option>`).join('\n        ')}
+        ${projectList.map(p => `<option value="${escHtml(p.name)}">${escHtml(p.name)} — ${fmtCost(p.totalCostUSD)} (${p.sessions.length} sessions)</option>`).join('\n        ')}
       </select>
     </div>
     <div class="date-sep"></div>
@@ -610,9 +610,9 @@ const html = `<!DOCTYPE html>
     <div class="kpi secondary"><div class="label">Cache Hit Rate</div><div class="value" id="kpiCacheHit">${globalCacheHit}%</div></div>
     <div class="kpi secondary"><div class="label">Cost / Turn</div><div class="value" id="kpiCostPerTurn">${globalCptStr}</div></div>
     <div class="kpi secondary"><div class="label">Output / Input</div><div class="value" id="kpiOIRatio">${globalOIRatio}</div></div>
-    <div class="kpi secondary"><div class="label">Avg Session</div><div class="value" id="kpiAvgDur">${globalAvgDur > 0 ? globalAvgDur + 'm' : 'â€”'}</div></div>
+    <div class="kpi secondary"><div class="label">Avg Session</div><div class="value" id="kpiAvgDur">${globalAvgDur > 0 ? globalAvgDur + 'm' : '—'}</div></div>
     <div class="kpi secondary"><div class="label">Active Days</div><div class="value" id="kpiActiveDays">${sortedDays.length}</div></div>
-    <div class="kpi secondary"><div class="label">Longest Session</div><div class="value" id="kpiLongest">${globalLongest > 0 ? globalLongest + 'm' : 'â€”'}</div></div>
+    <div class="kpi secondary"><div class="label">Longest Session</div><div class="value" id="kpiLongest">${globalLongest > 0 ? globalLongest + 'm' : '—'}</div></div>
   </div>
 
   <!-- Charts row 1: tokens + project split -->
@@ -646,7 +646,7 @@ const html = `<!DOCTYPE html>
       <div style="position:relative;height:200px;"><canvas id="modelChart"></canvas></div>
     </div>
     <div class="section" style="margin-bottom:0">
-      <h2>Peak Usage Heatmap <span style="font-weight:400;color:#6e6e73;font-size:11px;">cost intensity Â· hour of day Ã— day of week</span></h2>
+      <h2>Peak Usage Heatmap <span style="font-weight:400;color:#6e6e73;font-size:11px;">cost intensity Ã‚Â· hour of day Ãƒ— day of week</span></h2>
       <div class="heatmap-wrap" id="heatmapContainer" style="margin-top:8px"></div>
     </div>
   </div>
@@ -677,7 +677,7 @@ const html = `<!DOCTYPE html>
 
   <!-- Projects table -->
   <div class="section">
-    <h2>Projects <small style="font-weight:400;color:#6e6e73;font-size:12px;">â€” click a row to filter</small></h2>
+    <h2>Projects <small style="font-weight:400;color:#6e6e73;font-size:12px;">— click a row to filter</small></h2>
     <div class="table-wrap">
       <table id="projTable">
         <thead><tr>
@@ -702,7 +702,7 @@ const html = `<!DOCTYPE html>
     <h2>Sessions <span id="sessionCount" style="font-weight:400;color:#6e6e73;font-size:12px;"></span></h2>
     <div class="filter-row">
       <label>Search:</label>
-      <input type="text" id="sessionFilter" placeholder="session id, modelâ€¦" oninput="applyFilters()">
+      <input type="text" id="sessionFilter" placeholder="session id, model…" oninput="applyFilters()">
     </div>
     <div class="table-wrap">
       <table id="sessionTable">
@@ -728,12 +728,12 @@ const html = `<!DOCTYPE html>
 </div>
 
 <script>
-// â”€â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── State ───────────────────────────────────────────────────────────────────
 let activeProject = null; // null = all
 let dateFrom = null;      // 'YYYY-MM-DD' or null
 let dateTo   = null;      // 'YYYY-MM-DD' or null
 
-// â”€â”€â”€ Charts (stored for later updates) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Charts (stored for later updates) ────────────────────────────────────────────────────
 const ALL_DAYS   = ${chartLabels};
 const ALL_INPUT  = ${chartInput};
 const ALL_OUTPUT = ${chartOutput};
@@ -801,7 +801,7 @@ const modelChart = new Chart(document.getElementById('modelChart'), {
   }
 });
 
-// â”€â”€â”€ Heatmap â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Heatmap ────────────────────────────────────────────────────────────────
 function renderHeatmap(matrix) {
   const days  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const maxVal = Math.max(...matrix.flat(), 0.0001);
@@ -817,7 +817,7 @@ function renderHeatmap(matrix) {
     for (let h = 0; h < 24; h++) {
       const val = matrix[d][h];
       const alpha = (0.04 + (val / maxVal) * 0.96).toFixed(2);
-      html += \`<div class="heatmap-cell" style="background:rgba(10,132,255,\${alpha})" title="\${days[d]} \${h}:00 â€” $\${val.toFixed(3)}"></div>\`;
+      html += \`<div class="heatmap-cell" style="background:rgba(10,132,255,\${alpha})" title="\${days[d]} \${h}:00 — $\${val.toFixed(3)}"></div>\`;
     }
   }
   html += '</div>';
@@ -825,10 +825,10 @@ function renderHeatmap(matrix) {
 }
 renderHeatmap(HEATMAP_DATA);
 
-// â”€â”€â”€ Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Data ────────────────────────────────────────────────────────────────────
 const ALL_PROJECT_DATA = ${projectData};
 
-// â”€â”€â”€ Date bounds â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Date bounds ─────────────────────────────────────────────────────────────
 const DATA_MIN_DATE = ALL_DAYS.length ? ALL_DAYS[0] : '';
 const DATA_MAX_DATE = ALL_DAYS.length ? ALL_DAYS[ALL_DAYS.length - 1] : '';
 (function initDateInputs() {
@@ -857,7 +857,7 @@ const TOTALS = {
   activeDays: ${sortedDays.length},
 };
 
-// â”€â”€â”€ Project selection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Project selection ───────────────────────────────────────────────────────
 function selectProject(name) {
   activeProject = name;
 
@@ -882,7 +882,7 @@ function selectProject(name) {
   refreshAll();
 }
 
-// â”€â”€â”€ Date range helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Date range helpers ───────────────────────────────────────────────────────
 function onDateChange() {
   dateFrom = document.getElementById('dateFrom').value || null;
   dateTo   = document.getElementById('dateTo').value   || null;
@@ -921,7 +921,7 @@ function updatePresetHighlight() {
   });
 }
 
-// â”€â”€â”€ Central refresh function â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Central refresh function ─────────────────────────────────────────────────
 function getWeekKey(dateStr) {
   const d   = new Date(dateStr + 'T12:00:00');
   const day = d.getDay() || 7;
@@ -940,7 +940,7 @@ function refreshAll() {
     ? ALL_PROJECT_DATA.filter(p => p.name === activeProject)
     : ALL_PROJECT_DATA;
 
-  // â”€â”€ Aggregate KPIs from session summaries â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Aggregate KPIs from session summaries ──────────────────────────────────
   let cost = 0, inputTok = 0, outputTok = 0, cacheW = 0, cacheR = 0;
   let turns = 0, sessions = 0;
   const activeDaysSet = new Set();
@@ -984,7 +984,7 @@ function refreshAll() {
     activeDays: activeDaysSet.size, totalTurns: turns,
   });
 
-  // â”€â”€ Charts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Charts ──────────────────────────────────────────────────────────────────
   // Daily charts: filter ALL_DAYS by date range, then merge dailyStats for selected projects
   const filtDays = ALL_DAYS.filter(d => (!from || d >= from) && (!to || d <= to));
   const dInput = {}, dOutput = {}, dCost = {};
@@ -1043,7 +1043,7 @@ function updateKPIs(d) {
   document.getElementById('kpiOutput').textContent   = fmtK(d.outputTokens);
   document.getElementById('kpiCacheW').textContent   = fmtK(d.cacheWriteTokens);
   document.getElementById('kpiCacheR').textContent   = fmtK(d.cacheReadTokens);
-  // Row 2 â€” efficiency
+  // Row 2 — efficiency
   const cacheHit = d.cacheHitRate !== undefined
     ? d.cacheHitRate
     : ((d.inputTokens + d.cacheReadTokens) > 0 ? d.cacheReadTokens / (d.inputTokens + d.cacheReadTokens) * 100 : 0);
@@ -1051,14 +1051,14 @@ function updateKPIs(d) {
   const costPerTurn = d.costPerTurn !== undefined ? d.costPerTurn : (turns > 0 ? d.costUSD / turns : 0);
   const oiRatio = d.outputInputRatio !== undefined ? d.outputInputRatio : (d.inputTokens > 0 ? d.outputTokens / d.inputTokens : 0);
   document.getElementById('kpiCacheHit').textContent    = (+cacheHit).toFixed(1) + '%';
-  document.getElementById('kpiCostPerTurn').textContent = costPerTurn > 0 ? '$' + (+costPerTurn).toFixed(4) : 'â€”';
-  document.getElementById('kpiOIRatio').textContent     = oiRatio > 0 ? (+oiRatio).toFixed(2) : 'â€”';
-  document.getElementById('kpiAvgDur').textContent      = d.avgSessionDurationMins > 0 ? d.avgSessionDurationMins + 'm' : 'â€”';
+  document.getElementById('kpiCostPerTurn').textContent = costPerTurn > 0 ? '$' + (+costPerTurn).toFixed(4) : '—';
+  document.getElementById('kpiOIRatio').textContent     = oiRatio > 0 ? (+oiRatio).toFixed(2) : '—';
+  document.getElementById('kpiAvgDur').textContent      = d.avgSessionDurationMins > 0 ? d.avgSessionDurationMins + 'm' : '—';
   document.getElementById('kpiActiveDays').textContent  = String(d.activeDays || 0);
-  document.getElementById('kpiLongest').textContent     = d.longestSessionMins > 0 ? d.longestSessionMins + 'm' : 'â€”';
+  document.getElementById('kpiLongest').textContent     = d.longestSessionMins > 0 ? d.longestSessionMins + 'm' : '—';
 }
 
-// â”€â”€â”€ Session filtering â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Session filtering ────────────────────────────────────────────────────────
 function applyFilters() {
   const q    = document.getElementById('sessionFilter').value.toLowerCase();
   const from = dateFrom;
@@ -1117,7 +1117,7 @@ if (SERVE_MODE) {
   });
   server.listen(SERVE_PORT, '127.0.0.1', () => {
     const url = `http://localhost:${SERVE_PORT}/`;
-    console.log(`\n🚀 Live dashboard server running at ${url}`);
+    console.log(`\nðŸš€ Live dashboard server running at ${url}`);
     console.log('   Every browser refresh re-scans your Claude sessions.');
     console.log('   Press Ctrl+C to stop.\n');
     const { exec } = require('child_process');
