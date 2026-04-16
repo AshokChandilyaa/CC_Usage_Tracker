@@ -54,6 +54,14 @@ function calcCost(usage, modelId) {
   return costUSD;
 }
 
+function getWeekNumber(d) {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+}
+
 // ─── Scan and aggregate ───────────────────────────────────────────────────────
 function decodeProjectName(dirName) {
   // e.g. "C--Users-AG192-source-repos-Beca-Proposal-Writer" → "Beca-Proposal-Writer"
@@ -74,7 +82,9 @@ function slugToPath(dirName) {
 console.log(`Scanning: ${PROJECTS_DIR}`);
 
 const projects = {};   // keyed by project dir name
-const dailyStats = {}; // keyed by YYYY-MM-DD
+const dailyStats  = {}; // keyed by YYYY-MM-DD
+const weeklyStats = {}; // keyed by YYYY-WW  (global)
+const hourlyCostMatrix = Array.from({length: 7}, () => Array(24).fill(0)); // [dow][hour]
 
 if (!fs.existsSync(PROJECTS_DIR)) {
   console.error(`ERROR: Projects directory not found: ${PROJECTS_DIR}`);
@@ -104,6 +114,9 @@ for (const projDir of projectDirs) {
     models: new Set(),
     firstSeen: null,
     lastSeen: null,
+    dailyStats: {},
+    weeklyStats: {},
+    modelBreakdown: {},
   };
 
   for (const jsonlFile of jsonlFiles) {
@@ -171,22 +184,54 @@ for (const projDir of projectDirs) {
             proj.models.add(model);
           }
 
-          // Daily stats
-          if (entry.timestamp) {
-            const day = entry.timestamp.slice(0, 10);
-            if (!dailyStats[day]) {
-              dailyStats[day] = { inputTokens: 0, outputTokens: 0, costUSD: 0 };
+          // Model breakdown
+          if (model) {
+            if (!proj.modelBreakdown[model]) {
+              proj.modelBreakdown[model] = { inputTokens: 0, outputTokens: 0, cacheWriteTokens: 0, cacheReadTokens: 0, costUSD: 0, turns: 0 };
             }
-            dailyStats[day].inputTokens      += (usage.input_tokens || 0);
-            dailyStats[day].outputTokens     += (usage.output_tokens || 0);
-            dailyStats[day].costUSD          += calcCost(usage, model);
+            const mb = proj.modelBreakdown[model];
+            mb.inputTokens      += (usage.input_tokens || 0);
+            mb.outputTokens     += (usage.output_tokens || 0);
+            mb.cacheWriteTokens += (usage.cache_creation_input_tokens || 0);
+            mb.cacheReadTokens  += (usage.cache_read_input_tokens || 0);
+            mb.costUSD          += calcCost(usage, model);
+            mb.turns++;
+          }
 
-            // Per-project daily stats
-            if (!proj.dailyStats) proj.dailyStats = {};
+          // Daily / weekly / heatmap stats
+          if (entry.timestamp) {
+            const entryDate = new Date(entry.timestamp);
+            const day = entry.timestamp.slice(0, 10);
+            const turnCost = calcCost(usage, model);
+
+            // Global daily
+            if (!dailyStats[day]) dailyStats[day] = { inputTokens: 0, outputTokens: 0, costUSD: 0 };
+            dailyStats[day].inputTokens  += (usage.input_tokens || 0);
+            dailyStats[day].outputTokens += (usage.output_tokens || 0);
+            dailyStats[day].costUSD      += turnCost;
+
+            // Per-project daily
             if (!proj.dailyStats[day]) proj.dailyStats[day] = { inputTokens: 0, outputTokens: 0, costUSD: 0 };
             proj.dailyStats[day].inputTokens  += (usage.input_tokens || 0);
             proj.dailyStats[day].outputTokens += (usage.output_tokens || 0);
-            proj.dailyStats[day].costUSD      += calcCost(usage, model);
+            proj.dailyStats[day].costUSD      += turnCost;
+
+            // Weekly stats
+            const yr  = entryDate.getFullYear();
+            const wk  = String(getWeekNumber(entryDate)).padStart(2, '0');
+            const wKey = `${yr}-W${wk}`;
+            if (!weeklyStats[wKey]) weeklyStats[wKey] = { costUSD: 0, sessions: new Set() };
+            weeklyStats[wKey].costUSD += turnCost;
+            weeklyStats[wKey].sessions.add(session.id);
+
+            if (!proj.weeklyStats[wKey]) proj.weeklyStats[wKey] = { costUSD: 0, sessions: new Set() };
+            proj.weeklyStats[wKey].costUSD += turnCost;
+            proj.weeklyStats[wKey].sessions.add(session.id);
+
+            // Hourly heatmap (global)
+            const dow  = entryDate.getDay();
+            const hour = entryDate.getHours();
+            hourlyCostMatrix[dow][hour] += turnCost;
           }
         }
       } catch (e) { /* skip malformed lines */ }
@@ -204,11 +249,46 @@ for (const projDir of projectDirs) {
     }
 
     if (session.inputTokens > 0 || session.outputTokens > 0) {
+      session.durationMins = (session.startTime && session.endTime)
+        ? Math.round((session.endTime - session.startTime) / 60000)
+        : 0;
       proj.sessions.push(session);
     }
   }
 
   proj.models = [...proj.models];
+
+  // Derived metrics per project
+  const allTurns  = proj.sessions.reduce((s, x) => s + x.turnCount, 0);
+  const totIn     = proj.totalInputTokens;
+  const totCacheR = proj.totalCacheReadTokens;
+  proj.cacheHitRate     = (totIn + totCacheR) > 0 ? (totCacheR / (totIn + totCacheR)) * 100 : 0;
+  proj.costPerTurn      = allTurns > 0 ? proj.totalCostUSD / allTurns : 0;
+  proj.outputInputRatio = totIn > 0 ? proj.totalOutputTokens / totIn : 0;
+  proj.totalTurns       = allTurns;
+
+  const durations = proj.sessions.filter(s => s.durationMins > 0).map(s => s.durationMins);
+  proj.avgSessionDurationMins = durations.length
+    ? Math.round(durations.reduce((s, v) => s + v, 0) / durations.length)
+    : 0;
+  proj.longestSessionMins = durations.length ? Math.max(...durations) : 0;
+  proj.activeDays            = Object.keys(proj.dailyStats).length;
+  proj.daysSinceLastSession  = proj.lastSeen
+    ? Math.floor((Date.now() - proj.lastSeen) / 86400000)
+    : null;
+
+  // Flatten model breakdown
+  proj.modelBreakdown = Object.entries(proj.modelBreakdown).map(([model, stats]) => ({
+    model,
+    ...stats,
+    pct: proj.totalCostUSD > 0 ? +(stats.costUSD / proj.totalCostUSD * 100).toFixed(1) : 0,
+  })).sort((a, b) => b.costUSD - a.costUSD);
+
+  // Flatten weekly session Sets to counts
+  for (const wk of Object.keys(proj.weeklyStats)) {
+    proj.weeklyStats[wk] = { costUSD: proj.weeklyStats[wk].costUSD, sessions: proj.weeklyStats[wk].sessions.size };
+  }
+
   if (proj.sessions.length > 0) {
     projects[projDir] = proj;
   }
@@ -227,6 +307,38 @@ for (const p of projectList) {
 }
 
 const sortedDays = Object.keys(dailyStats).sort();
+
+// Flatten global weekly session Sets and build arrays
+for (const wk of Object.keys(weeklyStats)) {
+  if (weeklyStats[wk].sessions instanceof Set) {
+    weeklyStats[wk] = { costUSD: weeklyStats[wk].costUSD, sessions: weeklyStats[wk].sessions.size };
+  }
+}
+const sortedWeeks  = Object.keys(weeklyStats).sort();
+const weeklyLabels = JSON.stringify(sortedWeeks.slice(-12));
+const weeklyCosts  = JSON.stringify(sortedWeeks.slice(-12).map(w => +weeklyStats[w].costUSD.toFixed(4)));
+
+// Forecasting: rolling 30-day burn rate
+const now30        = new Date();
+const thirtyAgo    = new Date(now30 - 30 * 86400000);
+let rolling30Cost  = 0;
+let activeDays30   = 0;
+for (const day of sortedDays) {
+  if (new Date(day) >= thirtyAgo) { rolling30Cost += dailyStats[day].costUSD; activeDays30++; }
+}
+const dailyBurnRate  = activeDays30 > 0 ? rolling30Cost / activeDays30 : 0;
+const daysInMonth    = new Date(now30.getFullYear(), now30.getMonth() + 1, 0).getDate();
+const dayOfMonth     = now30.getDate();
+const daysRemaining  = daysInMonth - dayOfMonth;
+const monthStart     = new Date(now30.getFullYear(), now30.getMonth(), 1);
+let costThisMonth    = 0;
+for (const day of sortedDays) {
+  if (new Date(day) >= monthStart) costThisMonth += dailyStats[day].costUSD;
+}
+const projectedMonthEnd = costThisMonth + dailyBurnRate * daysRemaining;
+
+// Heatmap JSON
+const heatmapData = JSON.stringify(hourlyCostMatrix);
 
 console.log(`\nFound ${projectList.length} projects`);
 console.log(`Total estimated cost: $${totalCost.toFixed(4)}`);
@@ -251,6 +363,7 @@ allSessions.sort((a, b) => b.costUSD - a.costUSD);
 
 const sessionRows = allSessions.slice(0, 500).map(s => {
   const start = s.startTime ? s.startTime.toLocaleString('en-NZ') : '—';
+  const dur   = s.durationMins > 0 ? `${s.durationMins}m` : '—';
   return `<tr data-project="${escHtml(s.projectName)}">
     <td class="mono small">${escHtml(s.id.slice(0,8))}…</td>
     <td>${escHtml(s.projectName)}</td>
@@ -261,22 +374,22 @@ const sessionRows = allSessions.slice(0, 500).map(s => {
     <td class="right">${fmtK(s.cacheReadTokens)}</td>
     <td class="right cost">${fmtCost(s.costUSD)}</td>
     <td class="right">${s.turnCount}</td>
+    <td class="right">${dur}</td>
     <td class="small">${start}</td>
   </tr>`;
 }).join('\n');
 
 const projectRows = projectList.map(p => {
-  return `<tr class="proj-row" data-project="${escHtml(p.name)}" onclick="selectProject('${escHtml(p.name).replace(/'/g,"\\'")}')"
-      title="Click to view only this project">
+  return `<tr class="proj-row" data-project="${escHtml(p.name)}" onclick="selectProject('${escHtml(p.name).replace(/'/g,"\\'")}')" title="Click to view only this project">
     <td>${escHtml(p.name)}</td>
     <td class="right">${p.sessions.length}</td>
-    <td class="right">${fmtK(p.totalInputTokens)}</td>
-    <td class="right">${fmtK(p.totalOutputTokens)}</td>
-    <td class="right">${fmtK(p.totalCacheWriteTokens)}</td>
-    <td class="right">${fmtK(p.totalCacheReadTokens)}</td>
     <td class="right cost">${fmtCost(p.totalCostUSD)}</td>
     <td class="right">${fmtPct(p.totalCostUSD, totalCost)}</td>
-    <td class="small">${fmtDate(p.firstSeen)}</td>
+    <td class="right">${p.cacheHitRate.toFixed(1)}%</td>
+    <td class="right">${p.costPerTurn > 0 ? '$' + p.costPerTurn.toFixed(4) : '—'}</td>
+    <td class="right">${p.avgSessionDurationMins > 0 ? p.avgSessionDurationMins + 'm' : '—'}</td>
+    <td class="right">${p.activeDays}</td>
+    <td class="right">${p.daysSinceLastSession !== null ? p.daysSinceLastSession + 'd' : '—'}</td>
     <td class="small">${fmtDate(p.lastSeen)}</td>
   </tr>`;
 }).join('\n');
@@ -290,10 +403,20 @@ const projectData = JSON.stringify(projectList.map(p => ({
   cacheWriteTokens: p.totalCacheWriteTokens,
   cacheReadTokens: p.totalCacheReadTokens,
   costUSD: p.totalCostUSD,
+  totalTurns: p.totalTurns,
   models: p.models,
   firstSeen: p.firstSeen ? p.firstSeen.toISOString() : null,
   lastSeen: p.lastSeen ? p.lastSeen.toISOString() : null,
   dailyStats: p.dailyStats || {},
+  weeklyStats: p.weeklyStats || {},
+  modelBreakdown: p.modelBreakdown || [],
+  cacheHitRate: +p.cacheHitRate.toFixed(2),
+  costPerTurn: +p.costPerTurn.toFixed(6),
+  outputInputRatio: +p.outputInputRatio.toFixed(3),
+  avgSessionDurationMins: p.avgSessionDurationMins,
+  longestSessionMins: p.longestSessionMins,
+  activeDays: p.activeDays,
+  daysSinceLastSession: p.daysSinceLastSession,
 })));
 
 // Chart data
@@ -305,7 +428,38 @@ const chartCost    = JSON.stringify(sortedDays.map(d => +dailyStats[d].costUSD.t
 const projLabels   = JSON.stringify(projectList.map(p => p.name));
 const projCosts    = JSON.stringify(projectList.map(p => +p.totalCostUSD.toFixed(4)));
 
+// Global model breakdown (aggregate across all projects)
+const globalModelMap = {};
+for (const p of projectList) {
+  for (const mb of (p.modelBreakdown || [])) {
+    if (!globalModelMap[mb.model]) globalModelMap[mb.model] = { costUSD: 0, turns: 0 };
+    globalModelMap[mb.model].costUSD += mb.costUSD;
+    globalModelMap[mb.model].turns   += mb.turns;
+  }
+}
+const modelLabels = JSON.stringify(Object.keys(globalModelMap).map(m => m.split('-').slice(-2).join('-')));
+const modelCosts  = JSON.stringify(Object.values(globalModelMap).map(m => +m.costUSD.toFixed(4)));
+
 const generatedAt  = new Date().toLocaleString('en-NZ');
+
+// Forecast display values
+const fmtRolling30 = `$${rolling30Cost.toFixed(2)}`;
+const fmtDailyBurn = `$${dailyBurnRate.toFixed(2)}/day`;
+const fmtProjMonth = `$${projectedMonthEnd.toFixed(2)}`;
+const fmtThisMonth = `$${costThisMonth.toFixed(2)}`;
+
+// Global efficiency KPIs
+const globalTurns    = allSessions.reduce((s, x) => s + x.turnCount, 0);
+const globalCacheHit = (totalInput + totalCacheRead) > 0
+  ? (totalCacheRead / (totalInput + totalCacheRead) * 100).toFixed(1)
+  : '0.0';
+const globalCptStr   = globalTurns > 0 ? '$' + (totalCost / globalTurns).toFixed(4) : '—';
+const globalOIRatio  = totalInput > 0 ? (totalOutput / totalInput).toFixed(2) : '—';
+const withDurAll     = allSessions.filter(s => s.durationMins > 0);
+const globalAvgDur   = withDurAll.length
+  ? Math.round(withDurAll.reduce((s, x) => s + x.durationMins, 0) / withDurAll.length)
+  : 0;
+const globalLongest  = Math.max(0, ...allSessions.map(s => s.durationMins || 0));
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -361,6 +515,24 @@ const html = `<!DOCTYPE html>
   input[type=text]:focus { border-color: #0a84ff; }
   .filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .filter-row label { font-size: 12px; color: #6e6e73; }
+  /* Second KPI row */
+  .kpi-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .kpi.secondary .value { font-size: 22px; color: #34c759; }
+  /* Heatmap */
+  .heatmap-wrap { overflow-x: auto; }
+  .heatmap-grid { display: grid; grid-template-columns: 40px repeat(24, 1fr); gap: 2px; min-width: 600px; }
+  .heatmap-label { color: #6e6e73; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-size: 10px; white-space: nowrap; }
+  .heatmap-hour-label { text-align: center; color: #aaa; font-size: 9px; padding-bottom: 2px; }
+  .heatmap-cell { height: 18px; border-radius: 3px; }
+  /* extra chart rows */
+  .charts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .charts2 { grid-template-columns: 1fr; } }
+  /* Forecast */
+  .forecast-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .forecast-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .forecast-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6e6e73; margin-bottom: 6px; }
+  .forecast-card .value { font-size: 24px; font-weight: 700; color: #ff9f0a; }
+  .forecast-card .sub { font-size: 11px; color: #aaa; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -382,7 +554,7 @@ const html = `<!DOCTYPE html>
     </select>
   </div>
 
-  <!-- KPI row -->
+  <!-- KPI row 1 -->
   <div class="kpi-grid">
     <div class="kpi"><div class="label">Estimated Cost</div><div class="value cost" id="kpiCost">${fmtCost(totalCost)}</div></div>
     <div class="kpi"><div class="label">Sessions</div><div class="value" id="kpiSessions">${allSessions.length}</div></div>
@@ -392,7 +564,17 @@ const html = `<!DOCTYPE html>
     <div class="kpi"><div class="label">Cache Read</div><div class="value" id="kpiCacheR">${fmtK(totalCacheRead)}</div></div>
   </div>
 
-  <!-- Charts -->
+  <!-- KPI row 2: efficiency metrics -->
+  <div class="kpi-grid2">
+    <div class="kpi secondary"><div class="label">Cache Hit Rate</div><div class="value" id="kpiCacheHit">${globalCacheHit}%</div></div>
+    <div class="kpi secondary"><div class="label">Cost / Turn</div><div class="value" id="kpiCostPerTurn">${globalCptStr}</div></div>
+    <div class="kpi secondary"><div class="label">Output / Input</div><div class="value" id="kpiOIRatio">${globalOIRatio}</div></div>
+    <div class="kpi secondary"><div class="label">Avg Session</div><div class="value" id="kpiAvgDur">${globalAvgDur > 0 ? globalAvgDur + 'm' : '—'}</div></div>
+    <div class="kpi secondary"><div class="label">Active Days</div><div class="value" id="kpiActiveDays">${sortedDays.length}</div></div>
+    <div class="kpi secondary"><div class="label">Longest Session</div><div class="value" id="kpiLongest">${globalLongest > 0 ? globalLongest + 'm' : '—'}</div></div>
+  </div>
+
+  <!-- Charts row 1: tokens + project split -->
   <div class="charts">
     <div class="chart-card">
       <h2>Daily Token Usage</h2>
@@ -404,10 +586,52 @@ const html = `<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- Daily cost chart -->
-  <div class="section">
-    <h2>Daily Cost (USD)</h2>
-    <div style="position:relative;height:160px;"><canvas id="costChart"></canvas></div>
+  <!-- Charts row 2: daily cost + weekly spend -->
+  <div class="charts2">
+    <div class="section" style="margin-bottom:0">
+      <h2>Daily Cost (USD)</h2>
+      <div style="position:relative;height:160px;"><canvas id="costChart"></canvas></div>
+    </div>
+    <div class="section" style="margin-bottom:0">
+      <h2>Weekly Spend (USD) <span style="font-weight:400;color:#6e6e73;font-size:11px;">last 12 weeks</span></h2>
+      <div style="position:relative;height:160px;"><canvas id="weeklyChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Charts row 3: model breakdown + peak hours heatmap -->
+  <div class="charts2" style="margin-top:20px">
+    <div class="section" style="margin-bottom:0">
+      <h2>Cost by Model</h2>
+      <div style="position:relative;height:200px;"><canvas id="modelChart"></canvas></div>
+    </div>
+    <div class="section" style="margin-bottom:0">
+      <h2>Peak Usage Heatmap <span style="font-weight:400;color:#6e6e73;font-size:11px;">cost intensity · hour of day × day of week</span></h2>
+      <div class="heatmap-wrap" id="heatmapContainer" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- Forecasting cards -->
+  <div class="forecast-grid" style="margin-top:20px">
+    <div class="forecast-card">
+      <div class="label">Rolling 30-Day Cost</div>
+      <div class="value">${fmtRolling30}</div>
+      <div class="sub">${activeDays30} active days in last 30</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Daily Burn Rate</div>
+      <div class="value" style="font-size:20px">${fmtDailyBurn}</div>
+      <div class="sub">avg over active days</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">This Month So Far</div>
+      <div class="value">${fmtThisMonth}</div>
+      <div class="sub">${dayOfMonth} days elapsed</div>
+    </div>
+    <div class="forecast-card">
+      <div class="label">Projected Month-End</div>
+      <div class="value">${fmtProjMonth}</div>
+      <div class="sub">${daysRemaining} days remaining</div>
+    </div>
   </div>
 
   <!-- Projects table -->
@@ -418,13 +642,13 @@ const html = `<!DOCTYPE html>
         <thead><tr>
           <th>Project</th>
           <th class="right">Sessions</th>
-          <th class="right">Input Tok</th>
-          <th class="right">Output Tok</th>
-          <th class="right">Cache W</th>
-          <th class="right">Cache R</th>
           <th class="right">Cost (USD)</th>
-          <th class="right">% of Total</th>
-          <th>First Session</th>
+          <th class="right">% Total</th>
+          <th class="right">Cache Hit%</th>
+          <th class="right">$/Turn</th>
+          <th class="right">Avg Duration</th>
+          <th class="right">Active Days</th>
+          <th class="right">Days Ago</th>
           <th>Last Session</th>
         </tr></thead>
         <tbody>${projectRows}</tbody>
@@ -451,6 +675,7 @@ const html = `<!DOCTYPE html>
           <th class="right">Cache R</th>
           <th class="right">Cost (USD)</th>
           <th class="right">Turns</th>
+          <th class="right">Duration</th>
           <th>Start Time</th>
         </tr></thead>
         <tbody id="sessionBody">${sessionRows}</tbody>
@@ -470,6 +695,12 @@ const ALL_COST   = ${chartCost};
 const PROJ_LABELS = ${projLabels};
 const PROJ_COSTS  = ${projCosts};
 const CHART_COLORS = ['#0a84ff','#34c759','#ff9f0a','#ff453a','#bf5af2','#5ac8fa','#ffd60a','#30d158','#64d2ff','#ff6b6b','#4ecdc4','#45b7d1','#96ceb4','#ffeaa7','#dfe6e9'];
+
+const WEEKLY_LABELS = ${weeklyLabels};
+const WEEKLY_COSTS  = ${weeklyCosts};
+const MODEL_LABELS  = ${modelLabels};
+const MODEL_COSTS   = ${modelCosts};
+const HEATMAP_DATA  = ${heatmapData};
 
 const tokenChart = new Chart(document.getElementById('tokenChart'), {
   type: 'bar',
@@ -501,6 +732,53 @@ const projChart = new Chart(document.getElementById('projChart'), {
   options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { font: { size: 11 }, boxWidth: 14 } } } }
 });
 
+const weeklyChart = new Chart(document.getElementById('weeklyChart'), {
+  type: 'bar',
+  data: {
+    labels: WEEKLY_LABELS,
+    datasets: [{ label: 'Weekly Cost (USD)', data: WEEKLY_COSTS, backgroundColor: 'rgba(255,159,10,.8)', borderRadius: 4 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+const modelChart = new Chart(document.getElementById('modelChart'), {
+  type: 'bar',
+  data: {
+    labels: MODEL_LABELS,
+    datasets: [{ label: 'Cost (USD)', data: MODEL_COSTS, backgroundColor: CHART_COLORS, borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true } }
+  }
+});
+
+// ─── Heatmap ────────────────────────────────────────────────────────────────
+function renderHeatmap(matrix) {
+  const days  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const maxVal = Math.max(...matrix.flat(), 0.0001);
+  const container = document.getElementById('heatmapContainer');
+  let html = '<div class="heatmap-grid">';
+  // Hour header
+  html += '<div class="heatmap-label"></div>';
+  for (let h = 0; h < 24; h++) {
+    html += \`<div class="heatmap-hour-label">\${h}</div>\`;
+  }
+  for (let d = 0; d < 7; d++) {
+    html += \`<div class="heatmap-label">\${days[d]}</div>\`;
+    for (let h = 0; h < 24; h++) {
+      const val = matrix[d][h];
+      const alpha = (0.04 + (val / maxVal) * 0.96).toFixed(2);
+      html += \`<div class="heatmap-cell" style="background:rgba(10,132,255,\${alpha})" title="\${days[d]} \${h}:00 — $\${val.toFixed(3)}"></div>\`;
+    }
+  }
+  html += '</div>';
+  container.innerHTML = html;
+}
+renderHeatmap(HEATMAP_DATA);
+
 // ─── Data ────────────────────────────────────────────────────────────────────
 const ALL_PROJECT_DATA = ${projectData};
 
@@ -512,6 +790,13 @@ const TOTALS = {
   outputTokens: ${totalOutput},
   cacheWriteTokens: ${totalCacheWrite},
   cacheReadTokens: ${totalCacheRead},
+  totalTurns: ${globalTurns},
+  cacheHitRate: ${globalCacheHit},
+  costPerTurn: ${globalTurns > 0 ? (totalCost / globalTurns).toFixed(6) : 0},
+  outputInputRatio: ${totalInput > 0 ? (totalOutput / totalInput).toFixed(3) : 0},
+  avgSessionDurationMins: ${globalAvgDur},
+  longestSessionMins: ${globalLongest},
+  activeDays: ${sortedDays.length},
 };
 
 let activeProject = null; // null = all
@@ -543,7 +828,7 @@ function selectProject(name) {
     updateKPIs(TOTALS);
   } else {
     const p = ALL_PROJECT_DATA.find(x => x.name === name);
-    if (p) updateKPIs({ costUSD: p.costUSD, sessions: p.sessions, inputTokens: p.inputTokens, outputTokens: p.outputTokens, cacheWriteTokens: p.cacheWriteTokens, cacheReadTokens: p.cacheReadTokens });
+    if (p) updateKPIs(p);
   }
 
   applyFilters();
@@ -553,53 +838,82 @@ function selectProject(name) {
 
 function updateCharts(name) {
   let days, inputData, outputData, costData, pieLables, pieCosts;
+  let wkLabels, wkCosts, mdLabels, mdCosts;
 
   if (!name) {
-    // Restore all-project view
     days       = ALL_DAYS;
     inputData  = ALL_INPUT;
     outputData = ALL_OUTPUT;
     costData   = ALL_COST;
     pieLables  = PROJ_LABELS;
     pieCosts   = PROJ_COSTS;
+    wkLabels   = WEEKLY_LABELS;
+    wkCosts    = WEEKLY_COSTS;
+    mdLabels   = MODEL_LABELS;
+    mdCosts    = MODEL_COSTS;
+    renderHeatmap(HEATMAP_DATA);
   } else {
     const p = ALL_PROJECT_DATA.find(x => x.name === name);
     if (!p) return;
-    // Build day series from this project's dailyStats, aligned to ALL_DAYS
     days       = ALL_DAYS;
     inputData  = ALL_DAYS.map(d => (p.dailyStats[d] || {}).inputTokens  || 0);
     outputData = ALL_DAYS.map(d => (p.dailyStats[d] || {}).outputTokens || 0);
     costData   = ALL_DAYS.map(d => +((p.dailyStats[d] || {}).costUSD    || 0).toFixed(4));
     pieLables  = [name];
     pieCosts   = [+p.costUSD.toFixed(4)];
+    // Weekly for this project
+    const projWks = Object.keys(p.weeklyStats || {}).sort().slice(-12);
+    wkLabels   = projWks;
+    wkCosts    = projWks.map(w => +p.weeklyStats[w].costUSD.toFixed(4));
+    // Model for this project
+    mdLabels   = (p.modelBreakdown || []).map(m => m.model.split('-').slice(-2).join('-'));
+    mdCosts    = (p.modelBreakdown || []).map(m => +m.costUSD.toFixed(4));
   }
 
-  // Token bar chart
-  tokenChart.data.labels                    = days;
-  tokenChart.data.datasets[0].data          = inputData;
-  tokenChart.data.datasets[1].data          = outputData;
+  tokenChart.data.labels           = days;
+  tokenChart.data.datasets[0].data = inputData;
+  tokenChart.data.datasets[1].data = outputData;
   tokenChart.update();
 
-  // Cost line chart
-  costChart.data.labels                     = days;
-  costChart.data.datasets[0].data           = costData;
+  costChart.data.labels           = days;
+  costChart.data.datasets[0].data = costData;
   costChart.update();
 
-  // Project doughnut
-  projChart.data.labels                     = pieLables;
-  projChart.data.datasets[0].data           = pieCosts;
+  projChart.data.labels                      = pieLables;
+  projChart.data.datasets[0].data            = pieCosts;
   projChart.data.datasets[0].backgroundColor = name ? ['#0a84ff'] : CHART_COLORS;
   projChart.update();
+
+  weeklyChart.data.labels           = wkLabels;
+  weeklyChart.data.datasets[0].data = wkCosts;
+  weeklyChart.update();
+
+  modelChart.data.labels           = mdLabels;
+  modelChart.data.datasets[0].data = mdCosts;
+  modelChart.update();
 }
 
 function updateKPIs(d) {
   const fmtK = v => v >= 1e6 ? (v/1e6).toFixed(2)+'M' : v >= 1000 ? (v/1000).toFixed(1)+'K' : String(v);
-  document.getElementById('kpiCost').textContent    = '$' + d.costUSD.toFixed(4);
+  document.getElementById('kpiCost').textContent     = '$' + d.costUSD.toFixed(4);
   document.getElementById('kpiSessions').textContent = String(d.sessions);
-  document.getElementById('kpiInput').textContent   = fmtK(d.inputTokens);
-  document.getElementById('kpiOutput').textContent  = fmtK(d.outputTokens);
-  document.getElementById('kpiCacheW').textContent  = fmtK(d.cacheWriteTokens);
-  document.getElementById('kpiCacheR').textContent  = fmtK(d.cacheReadTokens);
+  document.getElementById('kpiInput').textContent    = fmtK(d.inputTokens);
+  document.getElementById('kpiOutput').textContent   = fmtK(d.outputTokens);
+  document.getElementById('kpiCacheW').textContent   = fmtK(d.cacheWriteTokens);
+  document.getElementById('kpiCacheR').textContent   = fmtK(d.cacheReadTokens);
+  // Row 2 — efficiency
+  const cacheHit = d.cacheHitRate !== undefined
+    ? d.cacheHitRate
+    : ((d.inputTokens + d.cacheReadTokens) > 0 ? d.cacheReadTokens / (d.inputTokens + d.cacheReadTokens) * 100 : 0);
+  const turns = d.totalTurns || 0;
+  const costPerTurn = d.costPerTurn !== undefined ? d.costPerTurn : (turns > 0 ? d.costUSD / turns : 0);
+  const oiRatio = d.outputInputRatio !== undefined ? d.outputInputRatio : (d.inputTokens > 0 ? d.outputTokens / d.inputTokens : 0);
+  document.getElementById('kpiCacheHit').textContent    = (+cacheHit).toFixed(1) + '%';
+  document.getElementById('kpiCostPerTurn').textContent = costPerTurn > 0 ? '$' + (+costPerTurn).toFixed(4) : '—';
+  document.getElementById('kpiOIRatio').textContent     = oiRatio > 0 ? (+oiRatio).toFixed(2) : '—';
+  document.getElementById('kpiAvgDur').textContent      = d.avgSessionDurationMins > 0 ? d.avgSessionDurationMins + 'm' : '—';
+  document.getElementById('kpiActiveDays').textContent  = String(d.activeDays || 0);
+  document.getElementById('kpiLongest').textContent     = d.longestSessionMins > 0 ? d.longestSessionMins + 'm' : '—';
 }
 
 // ─── Session filtering ────────────────────────────────────────────────────────
