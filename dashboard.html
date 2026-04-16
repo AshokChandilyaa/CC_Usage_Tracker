@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claude Code — Token &amp; Cost Dashboard</title>
+<title>Claude Code â€” Token &amp; Cost Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -52,6 +52,16 @@
   input[type=text]:focus { border-color: #0a84ff; }
   .filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .filter-row label { font-size: 12px; color: #6e6e73; }
+  /* Date range filter */
+  .date-sep { width: 1px; height: 28px; background: #d2d2d7; margin: 0 4px; }
+  .date-range { display: flex; align-items: center; gap: 8px; }
+  .date-range label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6e6e73; white-space: nowrap; }
+  input[type=date] { padding: 6px 10px; border: 1px solid #d2d2d7; border-radius: 8px; font-size: 13px; font-family: inherit; color: #1d1d1f; background: #f5f5f7; outline: none; cursor: pointer; }
+  input[type=date]:focus { border-color: #0a84ff; background: #fff; }
+  .preset-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .preset-pill { padding: 5px 11px; border-radius: 20px; font-size: 12px; border: 1px solid #d2d2d7; background: #f5f5f7; color: #444; cursor: pointer; white-space: nowrap; transition: all .15s; }
+  .preset-pill:hover { border-color: #0a84ff; color: #0a84ff; }
+  .preset-pill.active { background: #0a84ff; border-color: #0a84ff; color: #fff; }
   /* Second KPI row */
   .kpi-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 16px; margin-bottom: 28px; }
   .kpi.secondary .value { font-size: 22px; color: #34c759; }
@@ -74,43 +84,58 @@
 </head>
 <body>
 <header>
-  <h1>🤖 Claude Code — Token &amp; Cost Dashboard</h1>
-  <span>Generated: 16/04/2026, 12:37:30 pm</span>
+  <h1>ðŸ¤– Claude Code â€” Token &amp; Cost Dashboard</h1>
+  <span>Generated: 16/04/2026, 3:16:08 pm</span>
 </header>
 <div class="container">
 
   <!-- Active project banner -->
-  <div id="activeBanner">Viewing: <strong id="activeBannerName"></strong><span onclick="selectProject(null)" title="Clear filter">×</span></div>
+  <div id="activeBanner">Viewing: <strong id="activeBannerName"></strong><span onclick="selectProject(null)" title="Clear filter">Ã—</span></div>
 
-  <!-- Project dropdown -->
-  <div class="proj-filter-bar">
-    <label for="projSelect">Project:</label>
-    <select id="projSelect" onchange="selectProject(this.value || null)">
-      <option value="">All Projects (13)</option>
-      <option value="occpl-server">occpl-server — $46.5425 (12 sessions)</option>
-      <option value="harness-ux">harness-ux — $39.7981 (23 sessions)</option>
-      <option value="beca-engineering-document-processor">beca-engineering-document-processor — $17.3552 (6 sessions)</option>
-      <option value="AgentEmployee">AgentEmployee — $16.3640 (5 sessions)</option>
-      <option value="Frankly-AI-Platform">Frankly-AI-Platform — $7.5588 (6 sessions)</option>
-      <option value="BeamLoadCalculator">BeamLoadCalculator — $6.2401 (14 sessions)</option>
-      <option value="Beca-Proposal-Writer">Beca-Proposal-Writer — $4.5096 (23 sessions)</option>
-      <option value="C--Users-AG192">C--Users-AG192 — $2.1230 (3 sessions)</option>
-      <option value="ClaudeCode">ClaudeCode — $1.9703 (3 sessions)</option>
-      <option value="UC113-Extract-PIDs">UC113-Extract-PIDs — $1.9189 (1 sessions)</option>
-      <option value="harness-core">harness-core — $1.5863 (1 sessions)</option>
-      <option value="UC92-Chat-with-GeoTech-Reports">UC92-Chat-with-GeoTech-Reports — $0.8489 (4 sessions)</option>
-      <option value="SecondBrain">SecondBrain — $0.5121 (2 sessions)</option>
-    </select>
+  <!-- Filter bar: project + date range -->
+  <div class="proj-filter-bar" style="flex-wrap:wrap;gap:14px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <label for="projSelect">Project:</label>
+      <select id="projSelect" onchange="selectProject(this.value || null)">
+        <option value="">All Projects (13)</option>
+        <option value="occpl-server">occpl-server â€” $49.5498 (12 sessions)</option>
+        <option value="harness-ux">harness-ux â€” $39.7981 (23 sessions)</option>
+        <option value="beca-engineering-document-processor">beca-engineering-document-processor â€” $17.3552 (6 sessions)</option>
+        <option value="AgentEmployee">AgentEmployee â€” $16.3640 (5 sessions)</option>
+        <option value="Frankly-AI-Platform">Frankly-AI-Platform â€” $8.8509 (6 sessions)</option>
+        <option value="BeamLoadCalculator">BeamLoadCalculator â€” $6.2401 (14 sessions)</option>
+        <option value="Beca-Proposal-Writer">Beca-Proposal-Writer â€” $4.5096 (23 sessions)</option>
+        <option value="C--Users-AG192">C--Users-AG192 â€” $2.1230 (3 sessions)</option>
+        <option value="ClaudeCode">ClaudeCode â€” $1.9703 (3 sessions)</option>
+        <option value="UC113-Extract-PIDs">UC113-Extract-PIDs â€” $1.9189 (1 sessions)</option>
+        <option value="harness-core">harness-core â€” $1.5863 (1 sessions)</option>
+        <option value="UC92-Chat-with-GeoTech-Reports">UC92-Chat-with-GeoTech-Reports â€” $0.8489 (4 sessions)</option>
+        <option value="SecondBrain">SecondBrain â€” $0.5121 (2 sessions)</option>
+      </select>
+    </div>
+    <div class="date-sep"></div>
+    <div class="date-range">
+      <label>From:</label>
+      <input type="date" id="dateFrom" onchange="onDateChange()">
+      <label>To:</label>
+      <input type="date" id="dateTo" onchange="onDateChange()">
+    </div>
+    <div class="preset-pills">
+      <span class="preset-pill" onclick="applyPreset(7)">7d</span>
+      <span class="preset-pill" onclick="applyPreset(30)">30d</span>
+      <span class="preset-pill" onclick="applyPreset(90)">90d</span>
+      <span class="preset-pill" onclick="applyPreset(0)">All</span>
+    </div>
   </div>
 
   <!-- KPI row 1 -->
   <div class="kpi-grid">
-    <div class="kpi"><div class="label">Estimated Cost</div><div class="value cost" id="kpiCost">$147.3278</div></div>
+    <div class="kpi"><div class="label">Estimated Cost</div><div class="value cost" id="kpiCost">$151.6272</div></div>
     <div class="kpi"><div class="label">Sessions</div><div class="value" id="kpiSessions">103</div></div>
-    <div class="kpi"><div class="label">Input Tokens</div><div class="value" id="kpiInput">143.5K</div></div>
-    <div class="kpi"><div class="label">Output Tokens</div><div class="value" id="kpiOutput">1.81M</div></div>
-    <div class="kpi"><div class="label">Cache Write</div><div class="value" id="kpiCacheW">17.26M</div></div>
-    <div class="kpi"><div class="label">Cache Read</div><div class="value" id="kpiCacheR">183.53M</div></div>
+    <div class="kpi"><div class="label">Input Tokens</div><div class="value" id="kpiInput">147.5K</div></div>
+    <div class="kpi"><div class="label">Output Tokens</div><div class="value" id="kpiOutput">1.86M</div></div>
+    <div class="kpi"><div class="label">Cache Write</div><div class="value" id="kpiCacheW">17.69M</div></div>
+    <div class="kpi"><div class="label">Cache Read</div><div class="value" id="kpiCacheR">189.88M</div></div>
   </div>
 
   <!-- KPI row 2: efficiency metrics -->
@@ -118,7 +143,7 @@
     <div class="kpi secondary"><div class="label">Cache Hit Rate</div><div class="value" id="kpiCacheHit">99.9%</div></div>
     <div class="kpi secondary"><div class="label">Cost / Turn</div><div class="value" id="kpiCostPerTurn">$0.0466</div></div>
     <div class="kpi secondary"><div class="label">Output / Input</div><div class="value" id="kpiOIRatio">12.61</div></div>
-    <div class="kpi secondary"><div class="label">Avg Session</div><div class="value" id="kpiAvgDur">967m</div></div>
+    <div class="kpi secondary"><div class="label">Avg Session</div><div class="value" id="kpiAvgDur">971m</div></div>
     <div class="kpi secondary"><div class="label">Active Days</div><div class="value" id="kpiActiveDays">31</div></div>
     <div class="kpi secondary"><div class="label">Longest Session</div><div class="value" id="kpiLongest">18657m</div></div>
   </div>
@@ -154,7 +179,7 @@
       <div style="position:relative;height:200px;"><canvas id="modelChart"></canvas></div>
     </div>
     <div class="section" style="margin-bottom:0">
-      <h2>Peak Usage Heatmap <span style="font-weight:400;color:#6e6e73;font-size:11px;">cost intensity · hour of day × day of week</span></h2>
+      <h2>Peak Usage Heatmap <span style="font-weight:400;color:#6e6e73;font-size:11px;">cost intensity Â· hour of day Ã— day of week</span></h2>
       <div class="heatmap-wrap" id="heatmapContainer" style="margin-top:8px"></div>
     </div>
   </div>
@@ -163,29 +188,29 @@
   <div class="forecast-grid" style="margin-top:20px">
     <div class="forecast-card">
       <div class="label">Rolling 30-Day Cost</div>
-      <div class="value">$130.42</div>
+      <div class="value">$134.71</div>
       <div class="sub">25 active days in last 30</div>
     </div>
     <div class="forecast-card">
       <div class="label">Daily Burn Rate</div>
-      <div class="value" style="font-size:20px">$5.22/day</div>
+      <div class="value" style="font-size:20px">$5.39/day</div>
       <div class="sub">avg over active days</div>
     </div>
     <div class="forecast-card">
       <div class="label">This Month So Far</div>
-      <div class="value">$71.34</div>
+      <div class="value">$75.64</div>
       <div class="sub">16 days elapsed</div>
     </div>
     <div class="forecast-card">
       <div class="label">Projected Month-End</div>
-      <div class="value">$144.38</div>
+      <div class="value">$151.08</div>
       <div class="sub">14 days remaining</div>
     </div>
   </div>
 
   <!-- Projects table -->
   <div class="section">
-    <h2>Projects <small style="font-weight:400;color:#6e6e73;font-size:12px;">— click a row to filter</small></h2>
+    <h2>Projects <small style="font-weight:400;color:#6e6e73;font-size:12px;">â€” click a row to filter</small></h2>
     <div class="table-wrap">
       <table id="projTable">
         <thead><tr>
@@ -203,12 +228,12 @@
         <tbody><tr class="proj-row" data-project="occpl-server" onclick="selectProject('occpl-server')" title="Click to view only this project">
     <td>occpl-server</td>
     <td class="right">12</td>
-    <td class="right cost">$46.5425</td>
-    <td class="right">31.6%</td>
+    <td class="right cost">$49.5498</td>
+    <td class="right">32.7%</td>
     <td class="right">99.9%</td>
-    <td class="right">$0.0481</td>
-    <td class="right">2613m</td>
-    <td class="right">16</td>
+    <td class="right">$0.0477</td>
+    <td class="right">2634m</td>
+    <td class="right">17</td>
     <td class="right">0d</td>
     <td class="small">16 Apr 2026</td>
   </tr>
@@ -216,19 +241,19 @@
     <td>harness-ux</td>
     <td class="right">23</td>
     <td class="right cost">$39.7981</td>
-    <td class="right">27.0%</td>
+    <td class="right">26.2%</td>
     <td class="right">100.0%</td>
     <td class="right">$0.0451</td>
     <td class="right">932m</td>
     <td class="right">11</td>
-    <td class="right">0d</td>
+    <td class="right">1d</td>
     <td class="small">15 Apr 2026</td>
   </tr>
 <tr class="proj-row" data-project="beca-engineering-document-processor" onclick="selectProject('beca-engineering-document-processor')" title="Click to view only this project">
     <td>beca-engineering-document-processor</td>
     <td class="right">6</td>
     <td class="right cost">$17.3552</td>
-    <td class="right">11.8%</td>
+    <td class="right">11.4%</td>
     <td class="right">99.9%</td>
     <td class="right">$0.0544</td>
     <td class="right">1723m</td>
@@ -240,7 +265,7 @@
     <td>AgentEmployee</td>
     <td class="right">5</td>
     <td class="right cost">$16.3640</td>
-    <td class="right">11.1%</td>
+    <td class="right">10.8%</td>
     <td class="right">100.0%</td>
     <td class="right">$0.0589</td>
     <td class="right">1761m</td>
@@ -251,11 +276,11 @@
 <tr class="proj-row" data-project="Frankly-AI-Platform" onclick="selectProject('Frankly-AI-Platform')" title="Click to view only this project">
     <td>Frankly-AI-Platform</td>
     <td class="right">6</td>
-    <td class="right cost">$7.5588</td>
-    <td class="right">5.1%</td>
+    <td class="right cost">$8.8509</td>
+    <td class="right">5.8%</td>
     <td class="right">100.0%</td>
-    <td class="right">$0.0376</td>
-    <td class="right">4155m</td>
+    <td class="right">$0.0392</td>
+    <td class="right">4187m</td>
     <td class="right">9</td>
     <td class="right">0d</td>
     <td class="small">16 Apr 2026</td>
@@ -264,7 +289,7 @@
     <td>BeamLoadCalculator</td>
     <td class="right">14</td>
     <td class="right cost">$6.2401</td>
-    <td class="right">4.2%</td>
+    <td class="right">4.1%</td>
     <td class="right">99.7%</td>
     <td class="right">$0.0452</td>
     <td class="right">3m</td>
@@ -276,7 +301,7 @@
     <td>Beca-Proposal-Writer</td>
     <td class="right">23</td>
     <td class="right cost">$4.5096</td>
-    <td class="right">3.1%</td>
+    <td class="right">3.0%</td>
     <td class="right">99.3%</td>
     <td class="right">$0.0324</td>
     <td class="right">2m</td>
@@ -293,7 +318,7 @@
     <td class="right">$0.1011</td>
     <td class="right">14m</td>
     <td class="right">2</td>
-    <td class="right">0d</td>
+    <td class="right">1d</td>
     <td class="small">15 Apr 2026</td>
   </tr>
 <tr class="proj-row" data-project="ClaudeCode" onclick="selectProject('ClaudeCode')" title="Click to view only this project">
@@ -317,14 +342,14 @@
     <td class="right">$0.0315</td>
     <td class="right">32m</td>
     <td class="right">1</td>
-    <td class="right">28d</td>
+    <td class="right">29d</td>
     <td class="small">18 Mar 2026</td>
   </tr>
 <tr class="proj-row" data-project="harness-core" onclick="selectProject('harness-core')" title="Click to view only this project">
     <td>harness-core</td>
     <td class="right">1</td>
     <td class="right cost">$1.5863</td>
-    <td class="right">1.1%</td>
+    <td class="right">1.0%</td>
     <td class="right">98.5%</td>
     <td class="right">$0.0610</td>
     <td class="right">56m</td>
@@ -341,7 +366,7 @@
     <td class="right">$0.0207</td>
     <td class="right">295m</td>
     <td class="right">2</td>
-    <td class="right">28d</td>
+    <td class="right">29d</td>
     <td class="small">18 Mar 2026</td>
   </tr>
 <tr class="proj-row" data-project="SecondBrain" onclick="selectProject('SecondBrain')" title="Click to view only this project">
@@ -365,7 +390,7 @@
     <h2>Sessions <span id="sessionCount" style="font-weight:400;color:#6e6e73;font-size:12px;"></span></h2>
     <div class="filter-row">
       <label>Search:</label>
-      <input type="text" id="sessionFilter" placeholder="session id, model…" oninput="applyFilters()">
+      <input type="text" id="sessionFilter" placeholder="session id, modelâ€¦" oninput="applyFilters()">
     </div>
     <div class="table-wrap">
       <table id="sessionTable">
@@ -382,8 +407,8 @@
           <th class="right">Duration</th>
           <th>Start Time</th>
         </tr></thead>
-        <tbody id="sessionBody"><tr data-project="occpl-server">
-    <td class="mono small">0e332cf8…</td>
+        <tbody id="sessionBody"><tr data-project="occpl-server" data-date="2026-03-28">
+    <td class="mono small">0e332cf8â€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.4K</td>
@@ -395,8 +420,8 @@
     <td class="right">5780m</td>
     <td class="small">29/03/2026, 11:38:29 am</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">76b04fa5…</td>
+<tr data-project="harness-ux" data-date="2026-04-07">
+    <td class="mono small">76b04fa5â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">5.9K</td>
@@ -408,8 +433,8 @@
     <td class="right">2884m</td>
     <td class="small">7/04/2026, 4:16:40 pm</td>
   </tr>
-<tr data-project="AgentEmployee">
-    <td class="mono small">a4b82d26…</td>
+<tr data-project="AgentEmployee" data-date="2026-03-11">
+    <td class="mono small">a4b82d26â€¦</td>
     <td>AgentEmployee</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">6.6K</td>
@@ -421,8 +446,8 @@
     <td class="right">8794m</td>
     <td class="small">12/03/2026, 12:16:19 pm</td>
   </tr>
-<tr data-project="beca-engineering-document-processor">
-    <td class="mono small">fc973def…</td>
+<tr data-project="beca-engineering-document-processor" data-date="2026-03-18">
+    <td class="mono small">fc973defâ€¦</td>
     <td>beca-engineering-document-processor</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">5.5K</td>
@@ -434,8 +459,8 @@
     <td class="right">6973m</td>
     <td class="small">18/03/2026, 3:51:57 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">900dd9ec…</td>
+<tr data-project="harness-ux" data-date="2026-04-13">
+    <td class="mono small">900dd9ecâ€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.2K</td>
@@ -447,8 +472,8 @@
     <td class="right">1609m</td>
     <td class="small">14/04/2026, 10:14:06 am</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">f9b378a5…</td>
+<tr data-project="harness-ux" data-date="2026-03-30">
+    <td class="mono small">f9b378a5â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">2.5K</td>
@@ -460,8 +485,21 @@
     <td class="right">62m</td>
     <td class="small">30/03/2026, 1:14:20 pm</td>
   </tr>
-<tr data-project="beca-engineering-document-processor">
-    <td class="mono small">016fd27d…</td>
+<tr data-project="occpl-server" data-date="2026-04-15">
+    <td class="mono small">8f8ea33fâ€¦</td>
+    <td>occpl-server</td>
+    <td class="mono small">claude-sonnet-4-6</td>
+    <td class="right">4.1K</td>
+    <td class="right">65.2K</td>
+    <td class="right">461.3K</td>
+    <td class="right">8.20M</td>
+    <td class="right cost">$5.1813</td>
+    <td class="right">134</td>
+    <td class="right">1502m</td>
+    <td class="small">15/04/2026, 2:06:12 pm</td>
+  </tr>
+<tr data-project="beca-engineering-document-processor" data-date="2026-03-18">
+    <td class="mono small">016fd27dâ€¦</td>
     <td>beca-engineering-document-processor</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">16.8K</td>
@@ -473,8 +511,8 @@
     <td class="right">1575m</td>
     <td class="small">19/03/2026, 9:27:46 am</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">a8ad9807…</td>
+<tr data-project="occpl-server" data-date="2026-03-28">
+    <td class="mono small">a8ad9807â€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">4.6K</td>
@@ -486,8 +524,8 @@
     <td class="right">79m</td>
     <td class="small">29/03/2026, 9:32:11 am</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">76574a2c…</td>
+<tr data-project="occpl-server" data-date="2026-03-10">
+    <td class="mono small">76574a2câ€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">532</td>
@@ -499,8 +537,8 @@
     <td class="right">7507m</td>
     <td class="small">10/03/2026, 4:34:26 pm</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">281362d2…</td>
+<tr data-project="occpl-server" data-date="2026-04-05">
+    <td class="mono small">281362d2â€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">4.2K</td>
@@ -512,8 +550,8 @@
     <td class="right">63m</td>
     <td class="small">6/04/2026, 9:41:51 am</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">6aca27ec…</td>
+<tr data-project="occpl-server" data-date="2026-04-01">
+    <td class="mono small">6aca27ecâ€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.2K</td>
@@ -525,8 +563,8 @@
     <td class="right">15842m</td>
     <td class="small">2/04/2026, 12:12:24 pm</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">8fbc82f4…</td>
+<tr data-project="occpl-server" data-date="2026-04-11">
+    <td class="mono small">8fbc82f4â€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">19.1K</td>
@@ -538,8 +576,8 @@
     <td class="right">72m</td>
     <td class="small">12/04/2026, 11:07:52 am</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">aab76d99…</td>
+<tr data-project="occpl-server" data-date="2026-04-12">
+    <td class="mono small">aab76d99â€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">92</td>
@@ -551,8 +589,8 @@
     <td class="right">625m</td>
     <td class="small">13/04/2026, 10:39:52 am</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">9cf621ab…</td>
+<tr data-project="harness-ux" data-date="2026-04-01">
+    <td class="mono small">9cf621abâ€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.3K</td>
@@ -564,8 +602,8 @@
     <td class="right">8728m</td>
     <td class="small">1/04/2026, 1:57:36 pm</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">98f928d4…</td>
+<tr data-project="occpl-server" data-date="2026-04-08">
+    <td class="mono small">98f928d4â€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">84</td>
@@ -577,21 +615,21 @@
     <td class="right">85m</td>
     <td class="small">8/04/2026, 12:33:48 pm</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">8f8ea33f…</td>
-    <td>occpl-server</td>
+<tr data-project="Frankly-AI-Platform" data-date="2026-04-15">
+    <td class="mono small">6e318779â€¦</td>
+    <td>Frankly-AI-Platform</td>
     <td class="mono small">claude-sonnet-4-6</td>
-    <td class="right">121</td>
-    <td class="right">26.1K</td>
-    <td class="right">217.1K</td>
-    <td class="right">3.22M</td>
-    <td class="right cost">$2.1740</td>
-    <td class="right">63</td>
-    <td class="right">1249m</td>
-    <td class="small">15/04/2026, 2:06:12 pm</td>
+    <td class="right">3.1K</td>
+    <td class="right">20.8K</td>
+    <td class="right">336.0K</td>
+    <td class="right">2.37M</td>
+    <td class="right cost">$2.2922</td>
+    <td class="right">55</td>
+    <td class="right">342m</td>
+    <td class="small">16/04/2026, 9:28:53 am</td>
   </tr>
-<tr data-project="Frankly-AI-Platform">
-    <td class="mono small">737d8f79…</td>
+<tr data-project="Frankly-AI-Platform" data-date="2026-03-15">
+    <td class="mono small">737d8f79â€¦</td>
     <td>Frankly-AI-Platform</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">72</td>
@@ -603,8 +641,8 @@
     <td class="right">1477m</td>
     <td class="small">16/03/2026, 9:16:44 am</td>
   </tr>
-<tr data-project="Frankly-AI-Platform">
-    <td class="mono small">341844cf…</td>
+<tr data-project="Frankly-AI-Platform" data-date="2026-03-25">
+    <td class="mono small">341844cfâ€¦</td>
     <td>Frankly-AI-Platform</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">36</td>
@@ -616,8 +654,8 @@
     <td class="right">18657m</td>
     <td class="small">25/03/2026, 4:07:05 pm</td>
   </tr>
-<tr data-project="UC113-Extract-PIDs">
-    <td class="mono small">d76b4ab0…</td>
+<tr data-project="UC113-Extract-PIDs" data-date="2026-03-18">
+    <td class="mono small">d76b4ab0â€¦</td>
     <td>UC113-Extract-PIDs</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">2.0K</td>
@@ -629,8 +667,8 @@
     <td class="right">32m</td>
     <td class="small">18/03/2026, 3:13:04 pm</td>
   </tr>
-<tr data-project="C--Users-AG192">
-    <td class="mono small">e79b1cef…</td>
+<tr data-project="C--Users-AG192" data-date="2026-03-29">
+    <td class="mono small">e79b1cefâ€¦</td>
     <td>C--Users-AG192</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">44</td>
@@ -642,8 +680,8 @@
     <td class="right">19m</td>
     <td class="small">30/03/2026, 11:57:44 am</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">d65148eb…</td>
+<tr data-project="occpl-server" data-date="2026-04-02">
+    <td class="mono small">d65148ebâ€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.2K</td>
@@ -655,8 +693,8 @@
     <td class="right">51m</td>
     <td class="small">3/04/2026, 10:13:51 am</td>
   </tr>
-<tr data-project="Frankly-AI-Platform">
-    <td class="mono small">7fa245fe…</td>
+<tr data-project="Frankly-AI-Platform" data-date="2026-04-08">
+    <td class="mono small">7fa245feâ€¦</td>
     <td>Frankly-AI-Platform</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">122</td>
@@ -668,8 +706,8 @@
     <td class="right">261m</td>
     <td class="small">9/04/2026, 10:26:45 am</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">44e794c8…</td>
+<tr data-project="harness-ux" data-date="2026-03-25">
+    <td class="mono small">44e794c8â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.1K</td>
@@ -681,8 +719,8 @@
     <td class="right">167m</td>
     <td class="small">26/03/2026, 11:00:55 am</td>
   </tr>
-<tr data-project="harness-core">
-    <td class="mono small">5469a0f1…</td>
+<tr data-project="harness-core" data-date="2026-03-30">
+    <td class="mono small">5469a0f1â€¦</td>
     <td>harness-core</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">18.5K</td>
@@ -694,8 +732,8 @@
     <td class="right">56m</td>
     <td class="small">31/03/2026, 11:27:42 am</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">56077498…</td>
+<tr data-project="harness-ux" data-date="2026-03-26">
+    <td class="mono small">56077498â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">2.7K</td>
@@ -707,8 +745,8 @@
     <td class="right">33m</td>
     <td class="small">26/03/2026, 1:50:22 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">c9a1fb95…</td>
+<tr data-project="harness-ux" data-date="2026-03-31">
+    <td class="mono small">c9a1fb95â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">2.2K</td>
@@ -720,8 +758,8 @@
     <td class="right">404m</td>
     <td class="small">1/04/2026, 12:24:56 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">633152a2…</td>
+<tr data-project="harness-ux" data-date="2026-03-30">
+    <td class="mono small">633152a2â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-opus-4-6</td>
     <td class="right">282</td>
@@ -733,21 +771,8 @@
     <td class="right">1593m</td>
     <td class="small">30/03/2026, 2:23:04 pm</td>
   </tr>
-<tr data-project="Frankly-AI-Platform">
-    <td class="mono small">6e318779…</td>
-    <td>Frankly-AI-Platform</td>
-    <td class="mono small">claude-sonnet-4-6</td>
-    <td class="right">3.1K</td>
-    <td class="right">9.0K</td>
-    <td class="right">148.0K</td>
-    <td class="right">1.00M</td>
-    <td class="right cost">$1.0001</td>
-    <td class="right">30</td>
-    <td class="right">180m</td>
-    <td class="small">16/04/2026, 9:28:53 am</td>
-  </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">fc676afe…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-14">
+    <td class="mono small">fc676afeâ€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">962</td>
@@ -759,8 +784,8 @@
     <td class="right">6m</td>
     <td class="small">14/04/2026, 4:26:07 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">e1919f43…</td>
+<tr data-project="harness-ux" data-date="2026-03-26">
+    <td class="mono small">e1919f43â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">2.6K</td>
@@ -772,8 +797,8 @@
     <td class="right">30m</td>
     <td class="small">26/03/2026, 2:21:51 pm</td>
   </tr>
-<tr data-project="ClaudeCode">
-    <td class="mono small">9acab736…</td>
+<tr data-project="ClaudeCode" data-date="2026-03-18">
+    <td class="mono small">9acab736â€¦</td>
     <td>ClaudeCode</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">34</td>
@@ -785,8 +810,8 @@
     <td class="right">111m</td>
     <td class="small">19/03/2026, 11:53:21 am</td>
   </tr>
-<tr data-project="ClaudeCode">
-    <td class="mono small">c6222577…</td>
+<tr data-project="ClaudeCode" data-date="2026-04-01">
+    <td class="mono small">c6222577â€¦</td>
     <td>ClaudeCode</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">38</td>
@@ -798,8 +823,8 @@
     <td class="right">114m</td>
     <td class="small">1/04/2026, 2:25:15 pm</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">7118da26…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-14">
+    <td class="mono small">7118da26â€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">26</td>
@@ -811,8 +836,8 @@
     <td class="right">4m</td>
     <td class="small">14/04/2026, 4:17:15 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">d974160f…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">d974160fâ€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">135</td>
@@ -824,8 +849,8 @@
     <td class="right">5m</td>
     <td class="small">9/04/2026, 1:58:05 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">eb58a7a5…</td>
+<tr data-project="harness-ux" data-date="2026-04-07">
+    <td class="mono small">eb58a7a5â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">78</td>
@@ -837,8 +862,8 @@
     <td class="right">67m</td>
     <td class="small">7/04/2026, 2:12:33 pm</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">dbcee85e…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-13">
+    <td class="mono small">dbcee85eâ€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">11</td>
@@ -850,8 +875,8 @@
     <td class="right">9m</td>
     <td class="small">13/04/2026, 3:57:52 pm</td>
   </tr>
-<tr data-project="Frankly-AI-Platform">
-    <td class="mono small">065e3916…</td>
+<tr data-project="Frankly-AI-Platform" data-date="2026-04-08">
+    <td class="mono small">065e3916â€¦</td>
     <td>Frankly-AI-Platform</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">22</td>
@@ -863,8 +888,8 @@
     <td class="right">198m</td>
     <td class="small">8/04/2026, 1:13:57 pm</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">4ff1317b…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-14">
+    <td class="mono small">4ff1317bâ€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">312</td>
@@ -876,8 +901,8 @@
     <td class="right">4m</td>
     <td class="small">14/04/2026, 2:37:17 pm</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">46487163…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-15">
+    <td class="mono small">46487163â€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.3K</td>
@@ -889,8 +914,8 @@
     <td class="right">4m</td>
     <td class="small">15/04/2026, 3:27:01 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">356c073b…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">356c073bâ€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">3.2K</td>
@@ -902,8 +927,8 @@
     <td class="right">4m</td>
     <td class="small">9/04/2026, 4:17:19 pm</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">09c36680…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-14">
+    <td class="mono small">09c36680â€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">11</td>
@@ -915,8 +940,8 @@
     <td class="right">4m</td>
     <td class="small">14/04/2026, 2:26:15 pm</td>
   </tr>
-<tr data-project="beca-engineering-document-processor">
-    <td class="mono small">84722ae7…</td>
+<tr data-project="beca-engineering-document-processor" data-date="2026-03-29">
+    <td class="mono small">84722ae7â€¦</td>
     <td>beca-engineering-document-processor</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">3.8K</td>
@@ -928,8 +953,8 @@
     <td class="right">52m</td>
     <td class="small">30/03/2026, 10:08:00 am</td>
   </tr>
-<tr data-project="SecondBrain">
-    <td class="mono small">96dd878e…</td>
+<tr data-project="SecondBrain" data-date="2026-03-30">
+    <td class="mono small">96dd878eâ€¦</td>
     <td>SecondBrain</td>
     <td class="mono small">claude-opus-4-6</td>
     <td class="right">31</td>
@@ -941,8 +966,8 @@
     <td class="right">13m</td>
     <td class="small">31/03/2026, 12:41:36 pm</td>
   </tr>
-<tr data-project="beca-engineering-document-processor">
-    <td class="mono small">61f3f22e…</td>
+<tr data-project="beca-engineering-document-processor" data-date="2026-03-23">
+    <td class="mono small">61f3f22eâ€¦</td>
     <td>beca-engineering-document-processor</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">31</td>
@@ -954,8 +979,8 @@
     <td class="right">11m</td>
     <td class="small">24/03/2026, 9:14:24 am</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">8aa8afd3…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-14">
+    <td class="mono small">8aa8afd3â€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.3K</td>
@@ -967,8 +992,8 @@
     <td class="right">1m</td>
     <td class="small">15/04/2026, 11:48:50 am</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">857485ff…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-15">
+    <td class="mono small">857485ffâ€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.4K</td>
@@ -980,8 +1005,8 @@
     <td class="right">3m</td>
     <td class="small">15/04/2026, 3:23:38 pm</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">dfa6677d…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-15">
+    <td class="mono small">dfa6677dâ€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.3K</td>
@@ -993,8 +1018,8 @@
     <td class="right">1m</td>
     <td class="small">15/04/2026, 12:46:21 pm</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">c0961f21…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-13">
+    <td class="mono small">c0961f21â€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">10</td>
@@ -1006,8 +1031,8 @@
     <td class="right">3m</td>
     <td class="small">13/04/2026, 3:53:50 pm</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">605f2206…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-14">
+    <td class="mono small">605f2206â€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.3K</td>
@@ -1019,8 +1044,8 @@
     <td class="right">1m</td>
     <td class="small">15/04/2026, 11:42:56 am</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">1a2292d8…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">1a2292d8â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">8</td>
@@ -1032,8 +1057,8 @@
     <td class="right">2m</td>
     <td class="small">9/04/2026, 3:13:35 pm</td>
   </tr>
-<tr data-project="UC92-Chat-with-GeoTech-Reports">
-    <td class="mono small">d6482cd2…</td>
+<tr data-project="UC92-Chat-with-GeoTech-Reports" data-date="2026-03-18">
+    <td class="mono small">d6482cd2â€¦</td>
     <td>UC92-Chat-with-GeoTech-Reports</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.9K</td>
@@ -1045,8 +1070,8 @@
     <td class="right">2m</td>
     <td class="small">18/03/2026, 2:55:46 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">472e154f…</td>
+<tr data-project="harness-ux" data-date="2026-04-15">
+    <td class="mono small">472e154fâ€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">21</td>
@@ -1058,8 +1083,8 @@
     <td class="right">22m</td>
     <td class="small">15/04/2026, 2:10:10 pm</td>
   </tr>
-<tr data-project="ClaudeCode">
-    <td class="mono small">045e278e…</td>
+<tr data-project="ClaudeCode" data-date="2026-03-16">
+    <td class="mono small">045e278eâ€¦</td>
     <td>ClaudeCode</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">32</td>
@@ -1071,8 +1096,8 @@
     <td class="right">35m</td>
     <td class="small">17/03/2026, 9:58:53 am</td>
   </tr>
-<tr data-project="UC92-Chat-with-GeoTech-Reports">
-    <td class="mono small">f5d978d7…</td>
+<tr data-project="UC92-Chat-with-GeoTech-Reports" data-date="2026-03-17">
+    <td class="mono small">f5d978d7â€¦</td>
     <td>UC92-Chat-with-GeoTech-Reports</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">90</td>
@@ -1084,8 +1109,8 @@
     <td class="right">1176m</td>
     <td class="small">17/03/2026, 1:48:16 pm</td>
   </tr>
-<tr data-project="beca-engineering-document-processor">
-    <td class="mono small">c6304beb…</td>
+<tr data-project="beca-engineering-document-processor" data-date="2026-03-26">
+    <td class="mono small">c6304bebâ€¦</td>
     <td>beca-engineering-document-processor</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">25</td>
@@ -1097,8 +1122,8 @@
     <td class="right">6m</td>
     <td class="small">27/03/2026, 11:53:26 am</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">d28e53ed…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-15">
+    <td class="mono small">d28e53edâ€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">3.6K</td>
@@ -1110,8 +1135,8 @@
     <td class="right">1m</td>
     <td class="small">15/04/2026, 3:21:03 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">fe40d296…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">fe40d296â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">5.7K</td>
@@ -1123,8 +1148,8 @@
     <td class="right">1m</td>
     <td class="small">9/04/2026, 3:05:23 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">15fd921c…</td>
+<tr data-project="harness-ux" data-date="2026-03-31">
+    <td class="mono small">15fd921câ€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">7</td>
@@ -1136,8 +1161,8 @@
     <td class="right">1152m</td>
     <td class="small">31/03/2026, 5:01:52 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">9a34c1d9…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">9a34c1d9â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">3.6K</td>
@@ -1149,8 +1174,8 @@
     <td class="right">1m</td>
     <td class="small">9/04/2026, 4:14:22 pm</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">54776755…</td>
+<tr data-project="occpl-server" data-date="2026-04-07">
+    <td class="mono small">54776755â€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">18</td>
@@ -1162,8 +1187,8 @@
     <td class="right">3m</td>
     <td class="small">7/04/2026, 1:34:30 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">e2ed4315…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">e2ed4315â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">7</td>
@@ -1175,8 +1200,8 @@
     <td class="right">2m</td>
     <td class="small">9/04/2026, 4:25:12 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">ba4823a7…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-08">
+    <td class="mono small">ba4823a7â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">10</td>
@@ -1188,8 +1213,8 @@
     <td class="right">2m</td>
     <td class="small">9/04/2026, 11:57:44 am</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">d1a3038b…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">d1a3038bâ€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">9</td>
@@ -1201,8 +1226,8 @@
     <td class="right">2m</td>
     <td class="small">9/04/2026, 3:03:48 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">7cddd6d0…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">7cddd6d0â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">10</td>
@@ -1214,8 +1239,8 @@
     <td class="right">2m</td>
     <td class="small">9/04/2026, 1:51:35 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">b01103ec…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">b01103ecâ€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">10</td>
@@ -1227,8 +1252,8 @@
     <td class="right">2m</td>
     <td class="small">9/04/2026, 1:42:48 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">2844118f…</td>
+<tr data-project="harness-ux" data-date="2026-04-08">
+    <td class="mono small">2844118fâ€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">7</td>
@@ -1240,8 +1265,8 @@
     <td class="right">2m</td>
     <td class="small">8/04/2026, 4:53:16 pm</td>
   </tr>
-<tr data-project="AgentEmployee">
-    <td class="mono small">31e1dea7…</td>
+<tr data-project="AgentEmployee" data-date="2026-03-27">
+    <td class="mono small">31e1dea7â€¦</td>
     <td>AgentEmployee</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">89</td>
@@ -1253,8 +1278,8 @@
     <td class="right">2m</td>
     <td class="small">27/03/2026, 1:27:59 pm</td>
   </tr>
-<tr data-project="UC92-Chat-with-GeoTech-Reports">
-    <td class="mono small">6bf486fd…</td>
+<tr data-project="UC92-Chat-with-GeoTech-Reports" data-date="2026-03-18">
+    <td class="mono small">6bf486fdâ€¦</td>
     <td>UC92-Chat-with-GeoTech-Reports</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">1.8K</td>
@@ -1266,8 +1291,8 @@
     <td class="right">1m</td>
     <td class="small">18/03/2026, 2:32:30 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">b873024e…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">b873024eâ€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">8</td>
@@ -1279,8 +1304,8 @@
     <td class="right">2m</td>
     <td class="small">9/04/2026, 2:26:49 pm</td>
   </tr>
-<tr data-project="C--Users-AG192">
-    <td class="mono small">bc949b4c…</td>
+<tr data-project="C--Users-AG192" data-date="2026-04-15">
+    <td class="mono small">bc949b4câ€¦</td>
     <td>C--Users-AG192</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">6</td>
@@ -1292,8 +1317,8 @@
     <td class="right">8m</td>
     <td class="small">15/04/2026, 12:28:35 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">4e848c58…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">4e848c58â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">11</td>
@@ -1305,8 +1330,8 @@
     <td class="right">1m</td>
     <td class="small">9/04/2026, 4:21:38 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">9be5b022…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-08">
+    <td class="mono small">9be5b022â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">13</td>
@@ -1318,8 +1343,8 @@
     <td class="right">1m</td>
     <td class="small">8/04/2026, 5:17:36 pm</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">99aa600c…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-15">
+    <td class="mono small">99aa600câ€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">143</td>
@@ -1331,8 +1356,8 @@
     <td class="right">1m</td>
     <td class="small">15/04/2026, 3:22:18 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">df820785…</td>
+<tr data-project="harness-ux" data-date="2026-04-08">
+    <td class="mono small">df820785â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">222</td>
@@ -1344,8 +1369,8 @@
     <td class="right">1m</td>
     <td class="small">8/04/2026, 3:26:18 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">5bf8e0bd…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">5bf8e0bdâ€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">5.6K</td>
@@ -1357,8 +1382,8 @@
     <td class="right">1m</td>
     <td class="small">9/04/2026, 4:20:46 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">5dd48815…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">5dd48815â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">14</td>
@@ -1370,8 +1395,8 @@
     <td class="right">1m</td>
     <td class="small">9/04/2026, 1:55:11 pm</td>
   </tr>
-<tr data-project="UC92-Chat-with-GeoTech-Reports">
-    <td class="mono small">486dd569…</td>
+<tr data-project="UC92-Chat-with-GeoTech-Reports" data-date="2026-03-18">
+    <td class="mono small">486dd569â€¦</td>
     <td>UC92-Chat-with-GeoTech-Reports</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">7</td>
@@ -1383,8 +1408,8 @@
     <td class="right">1m</td>
     <td class="small">18/03/2026, 2:57:46 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">d010a51a…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">d010a51aâ€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">7</td>
@@ -1396,8 +1421,8 @@
     <td class="right">1m</td>
     <td class="small">9/04/2026, 2:08:49 pm</td>
   </tr>
-<tr data-project="AgentEmployee">
-    <td class="mono small">e7ec7381…</td>
+<tr data-project="AgentEmployee" data-date="2026-03-27">
+    <td class="mono small">e7ec7381â€¦</td>
     <td>AgentEmployee</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">8</td>
@@ -1409,8 +1434,8 @@
     <td class="right">3m</td>
     <td class="small">27/03/2026, 1:05:07 pm</td>
   </tr>
-<tr data-project="AgentEmployee">
-    <td class="mono small">5c02d84a…</td>
+<tr data-project="AgentEmployee" data-date="2026-03-27">
+    <td class="mono small">5c02d84aâ€¦</td>
     <td>AgentEmployee</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">15</td>
@@ -1422,8 +1447,8 @@
     <td class="right">3m</td>
     <td class="small">27/03/2026, 1:30:20 pm</td>
   </tr>
-<tr data-project="occpl-server">
-    <td class="mono small">c2766b8e…</td>
+<tr data-project="occpl-server" data-date="2026-04-07">
+    <td class="mono small">c2766b8eâ€¦</td>
     <td>occpl-server</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">11</td>
@@ -1435,8 +1460,8 @@
     <td class="right">3m</td>
     <td class="small">7/04/2026, 1:20:12 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">b61c0b7a…</td>
+<tr data-project="harness-ux" data-date="2026-03-26">
+    <td class="mono small">b61c0b7aâ€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">10</td>
@@ -1448,8 +1473,8 @@
     <td class="right">3m</td>
     <td class="small">26/03/2026, 2:17:14 pm</td>
   </tr>
-<tr data-project="BeamLoadCalculator">
-    <td class="mono small">271a458f…</td>
+<tr data-project="BeamLoadCalculator" data-date="2026-04-13">
+    <td class="mono small">271a458fâ€¦</td>
     <td>BeamLoadCalculator</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">6</td>
@@ -1461,8 +1486,8 @@
     <td class="right">1m</td>
     <td class="small">14/04/2026, 11:09:29 am</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">cf18e5e2…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-08">
+    <td class="mono small">cf18e5e2â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">9</td>
@@ -1471,11 +1496,11 @@
     <td class="right">81.5K</td>
     <td class="right cost">$0.1069</td>
     <td class="right">6</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">9/04/2026, 11:55:51 am</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">b55d8e52…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-08">
+    <td class="mono small">b55d8e52â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">8</td>
@@ -1487,8 +1512,8 @@
     <td class="right">1m</td>
     <td class="small">9/04/2026, 11:56:31 am</td>
   </tr>
-<tr data-project="SecondBrain">
-    <td class="mono small">3e8269f4…</td>
+<tr data-project="SecondBrain" data-date="2026-03-31">
+    <td class="mono small">3e8269f4â€¦</td>
     <td>SecondBrain</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">4</td>
@@ -1497,11 +1522,11 @@
     <td class="right">19.1K</td>
     <td class="right cost">$0.0930</td>
     <td class="right">2</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">1/04/2026, 11:40:06 am</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">c8edad63…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">c8edad63â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">9</td>
@@ -1513,8 +1538,8 @@
     <td class="right">1m</td>
     <td class="small">9/04/2026, 3:07:16 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">89b3e86e…</td>
+<tr data-project="harness-ux" data-date="2026-04-08">
+    <td class="mono small">89b3e86eâ€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">6</td>
@@ -1526,8 +1551,8 @@
     <td class="right">1m</td>
     <td class="small">8/04/2026, 4:51:09 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">544bc08f…</td>
+<tr data-project="harness-ux" data-date="2026-04-15">
+    <td class="mono small">544bc08fâ€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">3</td>
@@ -1539,8 +1564,8 @@
     <td class="right">2m</td>
     <td class="small">15/04/2026, 2:06:27 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">019bcfd9…</td>
+<tr data-project="harness-ux" data-date="2026-04-13">
+    <td class="mono small">019bcfd9â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">3</td>
@@ -1549,11 +1574,11 @@
     <td class="right">0</td>
     <td class="right cost">$0.0743</td>
     <td class="right">1</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">13/04/2026, 3:55:51 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">2f005820…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">2f005820â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">8</td>
@@ -1565,8 +1590,8 @@
     <td class="right">1m</td>
     <td class="small">9/04/2026, 4:24:13 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">ef8acecc…</td>
+<tr data-project="harness-ux" data-date="2026-04-08">
+    <td class="mono small">ef8aceccâ€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">9</td>
@@ -1575,11 +1600,11 @@
     <td class="right">57.6K</td>
     <td class="right cost">$0.0725</td>
     <td class="right">4</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">8/04/2026, 4:52:21 pm</td>
   </tr>
-<tr data-project="C--Users-AG192">
-    <td class="mono small">b3440680…</td>
+<tr data-project="C--Users-AG192" data-date="2026-04-15">
+    <td class="mono small">b3440680â€¦</td>
     <td>C--Users-AG192</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">3</td>
@@ -1588,11 +1613,11 @@
     <td class="right">0</td>
     <td class="right cost">$0.0700</td>
     <td class="right">1</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">15/04/2026, 2:09:04 pm</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">18163b4d…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">18163b4dâ€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">9</td>
@@ -1601,11 +1626,11 @@
     <td class="right">57.7K</td>
     <td class="right cost">$0.0678</td>
     <td class="right">4</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">9/04/2026, 4:15:34 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">9e8fcc22…</td>
+<tr data-project="harness-ux" data-date="2026-04-09">
+    <td class="mono small">9e8fcc22â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">3</td>
@@ -1617,8 +1642,8 @@
     <td class="right">22m</td>
     <td class="small">9/04/2026, 2:41:28 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">9b6c0712…</td>
+<tr data-project="harness-ux" data-date="2026-04-08">
+    <td class="mono small">9b6c0712â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">7</td>
@@ -1627,11 +1652,11 @@
     <td class="right">35.8K</td>
     <td class="right cost">$0.0616</td>
     <td class="right">3</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">8/04/2026, 5:00:54 pm</td>
   </tr>
-<tr data-project="Frankly-AI-Platform">
-    <td class="mono small">f0b9559b…</td>
+<tr data-project="Frankly-AI-Platform" data-date="2026-04-11">
+    <td class="mono small">f0b9559bâ€¦</td>
     <td>Frankly-AI-Platform</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">3</td>
@@ -1640,11 +1665,11 @@
     <td class="right">0</td>
     <td class="right cost">$0.0611</td>
     <td class="right">1</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">12/04/2026, 11:07:57 am</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">1db63ed3…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">1db63ed3â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">7</td>
@@ -1656,8 +1681,8 @@
     <td class="right">1m</td>
     <td class="small">9/04/2026, 4:23:21 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">d33e3fb2…</td>
+<tr data-project="harness-ux" data-date="2026-04-08">
+    <td class="mono small">d33e3fb2â€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">3</td>
@@ -1666,11 +1691,11 @@
     <td class="right">0</td>
     <td class="right cost">$0.0532</td>
     <td class="right">1</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">8/04/2026, 5:00:20 pm</td>
   </tr>
-<tr data-project="AgentEmployee">
-    <td class="mono small">5af3ddf3…</td>
+<tr data-project="AgentEmployee" data-date="2026-03-27">
+    <td class="mono small">5af3ddf3â€¦</td>
     <td>AgentEmployee</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">7</td>
@@ -1682,8 +1707,8 @@
     <td class="right">2m</td>
     <td class="small">27/03/2026, 1:07:17 pm</td>
   </tr>
-<tr data-project="harness-ux">
-    <td class="mono small">08d318ee…</td>
+<tr data-project="harness-ux" data-date="2026-04-08">
+    <td class="mono small">08d318eeâ€¦</td>
     <td>harness-ux</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">7</td>
@@ -1692,11 +1717,11 @@
     <td class="right">35.9K</td>
     <td class="right cost">$0.0468</td>
     <td class="right">3</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">8/04/2026, 5:01:54 pm</td>
   </tr>
-<tr data-project="beca-engineering-document-processor">
-    <td class="mono small">cf352893…</td>
+<tr data-project="beca-engineering-document-processor" data-date="2026-03-23">
+    <td class="mono small">cf352893â€¦</td>
     <td>beca-engineering-document-processor</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">7</td>
@@ -1705,11 +1730,11 @@
     <td class="right">24.4K</td>
     <td class="right cost">$0.0385</td>
     <td class="right">3</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">24/03/2026, 9:16:17 am</td>
   </tr>
-<tr data-project="Beca-Proposal-Writer">
-    <td class="mono small">48a9d5a3…</td>
+<tr data-project="Beca-Proposal-Writer" data-date="2026-04-09">
+    <td class="mono small">48a9d5a3â€¦</td>
     <td>Beca-Proposal-Writer</td>
     <td class="mono small">claude-sonnet-4-6</td>
     <td class="right">64</td>
@@ -1718,7 +1743,7 @@
     <td class="right">22.3K</td>
     <td class="right cost">$0.0351</td>
     <td class="right">2</td>
-    <td class="right">—</td>
+    <td class="right">â€”</td>
     <td class="small">9/04/2026, 3:06:38 pm</td>
   </tr></tbody>
       </table>
@@ -1729,20 +1754,25 @@
 </div>
 
 <script>
-// ─── Charts (stored for later updates) ────────────────────────────────────────────────────
+// â”€â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+let activeProject = null; // null = all
+let dateFrom = null;      // 'YYYY-MM-DD' or null
+let dateTo   = null;      // 'YYYY-MM-DD' or null
+
+// â”€â”€â”€ Charts (stored for later updates) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const ALL_DAYS   = ["2026-03-10","2026-03-11","2026-03-12","2026-03-15","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-22","2026-03-23","2026-03-25","2026-03-26","2026-03-27","2026-03-28","2026-03-29","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-05","2026-04-06","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-11","2026-04-12","2026-04-13","2026-04-14","2026-04-15","2026-04-16"];
-const ALL_INPUT  = [454,37,31,110,3793,90,25279,1388,4136,38,77,6328,119,4615,3818,22490,2253,1353,1195,4228,17,2915,4307,18986,6,19103,110,66,5098,7965,3061];
-const ALL_OUTPUT = [27253,15540,6401,30925,105211,3977,146226,78370,72770,6205,20565,55063,5200,67254,20453,182285,27588,69586,27648,44768,29000,85826,197402,146382,573,46431,33236,50591,114971,83893,7092];
-const ALL_COST   = [1.0451,2.0465,0.4424,2.7507,10.3758,0.2522,11.0168,6.121,8.3216,0.4424,0.6031,4.3207,0.4988,5.1931,2.3049,17.1574,3.0902,9.0782,1.8737,4.9495,0.7689,4.795,15.1265,10.5788,0.3658,2.7863,3.9435,2.2074,8.3772,5.7983,0.6959];
+const ALL_INPUT  = [454,37,31,110,3793,90,25279,1388,4136,38,77,6328,119,4615,3818,22490,2253,1353,1195,4228,17,2915,4307,18986,6,19103,110,66,5098,7965,7094];
+const ALL_OUTPUT = [27253,15540,6401,30925,105211,3977,146226,78370,72770,6205,20565,55063,5200,67254,20453,182285,27588,69586,27648,44768,29000,85826,197402,146382,573,46431,33236,50591,114971,83893,58011];
+const ALL_COST   = [1.0451,2.0465,0.4424,2.7507,10.3758,0.2522,11.0168,6.121,8.3216,0.4424,0.6031,4.3207,0.4988,5.1931,2.3049,17.1574,3.0902,9.0782,1.8737,4.9495,0.7689,4.795,15.1265,10.5788,0.3658,2.7863,3.9435,2.2074,8.3772,5.7983,4.9952];
 const PROJ_LABELS = ["occpl-server","harness-ux","beca-engineering-document-processor","AgentEmployee","Frankly-AI-Platform","BeamLoadCalculator","Beca-Proposal-Writer","C--Users-AG192","ClaudeCode","UC113-Extract-PIDs","harness-core","UC92-Chat-with-GeoTech-Reports","SecondBrain"];
-const PROJ_COSTS  = [46.5425,39.7981,17.3552,16.364,7.5588,6.2401,4.5096,2.123,1.9703,1.9189,1.5863,0.8489,0.5121];
+const PROJ_COSTS  = [49.5498,39.7981,17.3552,16.364,8.8509,6.2401,4.5096,2.123,1.9703,1.9189,1.5863,0.8489,0.5121];
 const CHART_COLORS = ['#0a84ff','#34c759','#ff9f0a','#ff453a','#bf5af2','#5ac8fa','#ffd60a','#30d158','#64d2ff','#ff6b6b','#4ecdc4','#45b7d1','#96ceb4','#ffeaa7','#dfe6e9'];
 
 const WEEKLY_LABELS = ["2026-W11","2026-W12","2026-W13","2026-W14","2026-W15","2026-W16"];
-const WEEKLY_COSTS  = [4.6698,29.3806,19.3798,33.5044,40.2546,20.1385];
+const WEEKLY_COSTS  = [4.6698,29.3806,19.3798,33.5044,40.2546,24.4379];
 const MODEL_LABELS  = ["4-6","4-6","<synthetic>"];
-const MODEL_COSTS   = [144.5717,2.756,0];
-const HEATMAP_DATA  = [[0,0,0,0,0,0,0,0,0,1.839954,3.109591500000001,3.0298519500000016,0.8838633,0,0,0,0,0,0,0,0,1.1359050000000002,0,0],[0,0,0,0,0,0,0,0,0,1.0140859500000001,10.168899149999993,5.256769799999999,3.8107374000000007,5.740441200000001,5.300659949999997,2.8662419999999993,1.20922425,0,0,0,0,0.43622504999999995,0,0],[0,0,0,0,0,0,0,0,0.154329,4.3681101,0.71864955,4.529359200000002,6.29648025,2.13951015,6.054069300000001,0.3940479,4.830388499999999,0.1235226,0,0,0,0.6845779499999999,0,0],[0,0,0,0,0,0,0,0,0,0.15090465,0,1.9483879499999996,5.876814900000002,7.7459942999999996,7.597955400000005,3.4911227999999994,2.0209490999999997,2.18720505,0,0.2231565,0,0,0,0],[0,0,0,0,0,0,0,0,0,0.43305570000000004,7.276827300000001,5.374130249999997,2.7045151499999993,4.664860499999998,6.576914700000001,0.9017644500000002,3.5354119500000007,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,1.1872755000000002,2.1747028500000005,2.8042909499999995,1.4914108499999998,0.4988412,0,0.36577544999999995,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]];
+const MODEL_COSTS   = [148.8711,2.756,0];
+const HEATMAP_DATA  = [[0,0,0,0,0,0,0,0,0,1.839954,3.109591500000001,3.0298519500000016,0.8838633,0,0,0,0,0,0,0,0,1.1359050000000002,0,0],[0,0,0,0,0,0,0,0,0,1.0140859500000001,10.168899149999993,5.256769799999999,3.8107374000000007,5.740441200000001,5.300659949999997,2.8662419999999993,1.20922425,0,0,0,0,0.43622504999999995,0,0],[0,0,0,0,0,0,0,0,0.154329,4.3681101,0.71864955,4.529359200000002,6.29648025,2.13951015,6.054069300000001,0.3940479,4.830388499999999,0.1235226,0,0,0,0.6845779499999999,0,0],[0,0,0,0,0,0,0,0,0,0.15090465,0,1.9483879499999996,5.876814900000002,7.7459942999999996,7.597955400000005,3.4911227999999994,2.0209490999999997,2.18720505,0,0.2231565,0,0,0,0],[0,0,0,0,0,0,0,0,0,0.43305570000000004,7.276827300000001,5.374130249999997,2.7045151499999993,7.668137399999998,6.576914700000001,2.1978815999999997,3.5354119500000007,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,1.1872755000000002,2.1747028500000005,2.8042909499999995,1.4914108499999998,0.4988412,0,0.36577544999999995,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]];
 
 const tokenChart = new Chart(document.getElementById('tokenChart'), {
   type: 'bar',
@@ -1797,7 +1827,7 @@ const modelChart = new Chart(document.getElementById('modelChart'), {
   }
 });
 
-// ─── Heatmap ────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Heatmap â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function renderHeatmap(matrix) {
   const days  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const maxVal = Math.max(...matrix.flat(), 0.0001);
@@ -1813,7 +1843,7 @@ function renderHeatmap(matrix) {
     for (let h = 0; h < 24; h++) {
       const val = matrix[d][h];
       const alpha = (0.04 + (val / maxVal) * 0.96).toFixed(2);
-      html += `<div class="heatmap-cell" style="background:rgba(10,132,255,${alpha})" title="${days[d]} ${h}:00 — $${val.toFixed(3)}"></div>`;
+      html += `<div class="heatmap-cell" style="background:rgba(10,132,255,${alpha})" title="${days[d]} ${h}:00 â€” $${val.toFixed(3)}"></div>`;
     }
   }
   html += '</div>';
@@ -1821,29 +1851,39 @@ function renderHeatmap(matrix) {
 }
 renderHeatmap(HEATMAP_DATA);
 
-// ─── Data ────────────────────────────────────────────────────────────────────
-const ALL_PROJECT_DATA = [{"name":"occpl-server","sessions":12,"inputTokens":32518,"outputTokens":496682,"cacheWriteTokens":5412521,"cacheReadTokens":62325871,"costUSD":46.54249905,"totalTurns":968,"models":["claude-sonnet-4-6","claude-opus-4-6"],"firstSeen":"2026-03-10T03:34:26.925Z","lastSeen":"2026-04-15T22:55:25.237Z","dailyStats":{"2026-03-28":{"inputTokens":4615,"outputTokens":67254,"costUSD":5.193124349999999},"2026-03-30":{"inputTokens":1167,"outputTokens":80791,"costUSD":9.009586950000003},"2026-03-31":{"inputTokens":59,"outputTokens":19042,"costUSD":2.1490067999999996},"2026-04-01":{"inputTokens":1264,"outputTokens":31311,"costUSD":6.559473900000002},"2026-04-05":{"inputTokens":4228,"outputTokens":44768,"costUSD":4.949488050000001},"2026-04-07":{"inputTokens":29,"outputTokens":3230,"costUSD":0.3471045},"2026-04-10":{"inputTokens":6,"outputTokens":573,"costUSD":0.36577544999999995},"2026-04-12":{"inputTokens":110,"outputTokens":33236,"costUSD":3.9435483000000002},"2026-03-10":{"inputTokens":454,"outputTokens":27253,"costUSD":1.0450545},"2026-03-11":{"inputTokens":37,"outputTokens":15540,"costUSD":2.0464698},"2026-03-15":{"inputTokens":41,"outputTokens":23147,"costUSD":1.1359050000000002},"2026-04-15":{"inputTokens":121,"outputTokens":26140,"costUSD":2.1740181},"2026-04-11":{"inputTokens":19100,"outputTokens":46419,"costUSD":2.7251241000000004},"2026-04-08":{"inputTokens":84,"outputTokens":49694,"costUSD":2.588914499999999},"2026-04-13":{"inputTokens":8,"outputTokens":636,"costUSD":0.43622504999999995},"2026-04-02":{"inputTokens":1195,"outputTokens":27648,"costUSD":1.8736796999999994}},"weeklyStats":{"2026-W13":{"costUSD":5.193124349999999,"sessions":2},"2026-W14":{"costUSD":19.591747349999984,"sessions":3},"2026-W15":{"costUSD":11.860269900000004,"sessions":6},"2026-W16":{"costUSD":5.669928149999998,"sessions":3},"2026-W11":{"costUSD":4.227429300000001,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":32452,"outputTokens":471037,"cacheWriteTokens":5155622,"cacheReadTokens":59557477,"costUSD":44.36373660000004,"turns":922,"pct":95.3},{"model":"claude-opus-4-6","inputTokens":66,"outputTokens":25645,"cacheWriteTokens":256899,"cacheReadTokens":2768394,"costUSD":2.1787624500000007,"turns":46,"pct":4.7}],"cacheHitRate":99.95,"costPerTurn":0.048081,"outputInputRatio":15.274,"avgSessionDurationMins":2613,"longestSessionMins":15842,"activeDays":16,"daysSinceLastSession":0},{"name":"harness-ux","sessions":23,"inputTokens":20167,"outputTokens":429284,"cacheWriteTokens":4647336,"cacheReadTokens":52902738,"costUSD":39.7980924,"totalTurns":883,"models":["claude-sonnet-4-6","<synthetic>","claude-opus-4-6"],"firstSeen":"2026-03-25T22:00:55.137Z","lastSeen":"2026-04-15T02:32:19.492Z","dailyStats":{"2026-04-13":{"inputTokens":31,"outputTokens":10373,"costUSD":0.5983535999999998},"2026-04-08":{"inputTokens":4039,"outputTokens":116074,"costUSD":9.562341150000002},"2026-03-31":{"inputTokens":2190,"outputTokens":7668,"costUSD":0.8481984},"2026-03-25":{"inputTokens":63,"outputTokens":3084,"costUSD":0.2275596},"2026-03-26":{"inputTokens":6303,"outputTokens":52758,"costUSD":4.081435500000001},"2026-04-15":{"inputTokens":48,"outputTokens":14991,"costUSD":1.4842238999999997},"2026-03-30":{"inputTokens":2825,"outputTokens":65733,"costUSD":6.14244705},"2026-04-07":{"inputTokens":2881,"outputTokens":67438,"costUSD":3.613872000000001},"2026-04-09":{"inputTokens":580,"outputTokens":39629,"costUSD":6.654972299999999},"2026-04-14":{"inputTokens":1156,"outputTokens":33596,"costUSD":4.907159699999999},"2026-04-01":{"inputTokens":51,"outputTokens":17940,"costUSD":1.6775292000000002}},"weeklyStats":{"2026-W16":{"costUSD":6.9897371999999995,"sessions":4},"2026-W15":{"costUSD":19.83118545,"sessions":11},"2026-W14":{"costUSD":8.66817465,"sessions":5},"2026-W13":{"costUSD":4.3089951000000015,"sessions":4}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":20164,"outputTokens":429102,"cacheWriteTokens":4605900,"cacheReadTokens":52902738,"costUSD":39.63996839999998,"turns":874,"pct":99.6},{"model":"claude-opus-4-6","inputTokens":3,"outputTokens":182,"cacheWriteTokens":41436,"cacheReadTokens":0,"costUSD":0.158124,"turns":1,"pct":0.4},{"model":"<synthetic>","inputTokens":0,"outputTokens":0,"cacheWriteTokens":0,"cacheReadTokens":0,"costUSD":0,"turns":8,"pct":0}],"cacheHitRate":99.96,"costPerTurn":0.045071,"outputInputRatio":21.286,"avgSessionDurationMins":932,"longestSessionMins":8728,"activeDays":11,"daysSinceLastSession":0},{"name":"beca-engineering-document-processor","sessions":6,"inputTokens":26093,"outputTokens":208609,"cacheWriteTokens":2055367,"cacheReadTokens":21467340,"costUSD":17.355242250000003,"totalTurns":319,"models":["claude-sonnet-4-6","<synthetic>"],"firstSeen":"2026-03-18T02:51:57.571Z","lastSeen":"2026-03-29T21:59:35.288Z","dailyStats":{"2026-03-18":{"inputTokens":16748,"outputTokens":53666,"costUSD":2.3866673999999994},"2026-03-19":{"inputTokens":1372,"outputTokens":68138,"costUSD":5.544699150000001},"2026-03-23":{"inputTokens":38,"outputTokens":6205,"costUSD":0.44237775},"2026-03-29":{"inputTokens":3774,"outputTokens":5525,"costUSD":0.42055440000000005},"2026-03-26":{"inputTokens":25,"outputTokens":2305,"costUSD":0.2393013},"2026-03-22":{"inputTokens":4136,"outputTokens":72770,"costUSD":8.32164225}},"weeklyStats":{"2026-W12":{"costUSD":7.93136655,"sessions":2},"2026-W13":{"costUSD":9.003321300000001,"sessions":4},"2026-W14":{"costUSD":0.42055440000000005,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":26093,"outputTokens":208609,"cacheWriteTokens":2055367,"cacheReadTokens":21467340,"costUSD":17.35524225000001,"turns":316,"pct":100},{"model":"<synthetic>","inputTokens":0,"outputTokens":0,"cacheWriteTokens":0,"cacheReadTokens":0,"costUSD":0,"turns":3,"pct":0}],"cacheHitRate":99.88,"costPerTurn":0.054405,"outputInputRatio":7.995,"avgSessionDurationMins":1723,"longestSessionMins":6973,"activeDays":6,"daysSinceLastSession":17},{"name":"AgentEmployee","sessions":5,"inputTokens":6715,"outputTokens":156320,"cacheWriteTokens":1996514,"cacheReadTokens":21706972,"costUSD":16.3639641,"totalTurns":278,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-11T23:16:19.125Z","lastSeen":"2026-03-27T00:33:17.311Z","dailyStats":{"2026-03-27":{"inputTokens":119,"outputTokens":5200,"costUSD":0.4988412},"2026-03-12":{"inputTokens":31,"outputTokens":6401,"costUSD":0.44242064999999997},"2026-03-16":{"inputTokens":3758,"outputTokens":100505,"costUSD":9.591714750000001},"2026-03-18":{"inputTokens":2807,"outputTokens":44214,"costUSD":5.830987499999999}},"weeklyStats":{"2026-W13":{"costUSD":0.4988412,"sessions":4},"2026-W11":{"costUSD":0.44242064999999997,"sessions":1},"2026-W12":{"costUSD":15.422702249999999,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":6715,"outputTokens":156320,"cacheWriteTokens":1996514,"cacheReadTokens":21706972,"costUSD":16.363964099999993,"turns":278,"pct":100}],"cacheHitRate":99.97,"costPerTurn":0.058863,"outputInputRatio":23.279,"avgSessionDurationMins":1761,"longestSessionMins":8794,"activeDays":4,"daysSinceLastSession":20},{"name":"Frankly-AI-Platform","sessions":6,"inputTokens":3330,"outputTokens":97470,"cacheWriteTokens":872763,"cacheReadTokens":9379597,"costUSD":7.558780350000001,"totalTurns":201,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-15T20:16:44.116Z","lastSeen":"2026-04-16T00:29:13.606Z","dailyStats":{"2026-04-08":{"inputTokens":144,"outputTokens":18422,"costUSD":2.389485150000001},"2026-03-25":{"inputTokens":14,"outputTokens":17481,"costUSD":0.37553190000000003},"2026-04-06":{"inputTokens":17,"outputTokens":29000,"costUSD":0.76888395},"2026-04-07":{"inputTokens":5,"outputTokens":15158,"costUSD":0.8340370500000001},"2026-04-15":{"inputTokens":14,"outputTokens":1890,"costUSD":0.30424905},"2026-04-16":{"inputTokens":3061,"outputTokens":7092,"costUSD":0.6958554},"2026-03-15":{"inputTokens":69,"outputTokens":7778,"costUSD":1.6147836000000002},"2026-03-16":{"inputTokens":3,"outputTokens":637,"costUSD":0.51480525},"2026-04-11":{"inputTokens":3,"outputTokens":12,"costUSD":0.061149}},"weeklyStats":{"2026-W15":{"costUSD":4.05355515,"sessions":4},"2026-W13":{"costUSD":0.37553190000000003,"sessions":1},"2026-W16":{"costUSD":1.00010445,"sessions":1},"2026-W12":{"costUSD":2.12958885,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":3330,"outputTokens":97470,"cacheWriteTokens":872763,"cacheReadTokens":9379597,"costUSD":7.5587803499999975,"turns":201,"pct":100}],"cacheHitRate":99.96,"costPerTurn":0.037606,"outputInputRatio":29.27,"avgSessionDurationMins":4155,"longestSessionMins":18657,"activeDays":9,"daysSinceLastSession":0},{"name":"BeamLoadCalculator","sessions":14,"inputTokens":11742,"outputTokens":161761,"cacheWriteTokens":634194,"cacheReadTokens":4667351,"costUSD":6.2400738,"totalTurns":138,"models":["claude-sonnet-4-6"],"firstSeen":"2026-04-13T03:53:50.740Z","lastSeen":"2026-04-15T03:30:39.002Z","dailyStats":{"2026-04-14":{"inputTokens":3942,"outputTokens":81375,"costUSD":3.470089800000001},"2026-04-13":{"inputTokens":27,"outputTokens":39582,"costUSD":1.1728492499999998},"2026-04-15":{"inputTokens":7773,"outputTokens":40804,"costUSD":1.5971347499999995}},"weeklyStats":{"2026-W16":{"costUSD":6.2400737999999984,"sessions":14}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":11742,"outputTokens":161761,"cacheWriteTokens":634194,"cacheReadTokens":4667351,"costUSD":6.2400737999999984,"turns":138,"pct":100}],"cacheHitRate":99.75,"costPerTurn":0.045218,"outputInputRatio":13.776,"avgSessionDurationMins":3,"longestSessionMins":9,"activeDays":3,"daysSinceLastSession":0},{"name":"Beca-Proposal-Writer","sessions":23,"inputTokens":18446,"outputTokens":119965,"cacheWriteTokens":506315,"cacheReadTokens":2520371,"costUSD":4.509605550000001,"totalTurns":139,"models":["claude-sonnet-4-6"],"firstSeen":"2026-04-08T05:17:36.750Z","lastSeen":"2026-04-09T04:27:14.132Z","dailyStats":{"2026-04-09":{"inputTokens":18406,"outputTokens":106753,"costUSD":3.9238163999999998},"2026-04-08":{"inputTokens":40,"outputTokens":13212,"costUSD":0.5857891500000001}},"weeklyStats":{"2026-W15":{"costUSD":4.509605549999998,"sessions":23}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":18446,"outputTokens":119965,"cacheWriteTokens":506315,"cacheReadTokens":2520371,"costUSD":4.509605549999998,"turns":139,"pct":100}],"cacheHitRate":99.27,"costPerTurn":0.032443,"outputInputRatio":6.504,"avgSessionDurationMins":2,"longestSessionMins":5,"activeDays":2,"daysSinceLastSession":6},{"name":"C--Users-AG192","sessions":3,"inputTokens":53,"outputTokens":14996,"cacheWriteTokens":415078,"cacheReadTokens":1137865,"costUSD":2.123001,"totalTurns":21,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-29T22:57:44.597Z","lastSeen":"2026-04-15T02:09:06.574Z","dailyStats":{"2026-04-15":{"inputTokens":9,"outputTokens":68,"costUSD":0.23866199999999999},"2026-03-29":{"inputTokens":44,"outputTokens":14928,"costUSD":1.884339}},"weeklyStats":{"2026-W16":{"costUSD":0.23866199999999999,"sessions":2},"2026-W14":{"costUSD":1.884339,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":53,"outputTokens":14996,"cacheWriteTokens":415078,"cacheReadTokens":1137865,"costUSD":2.1230009999999995,"turns":21,"pct":100}],"cacheHitRate":100,"costPerTurn":0.101095,"outputInputRatio":282.943,"avgSessionDurationMins":14,"longestSessionMins":19,"activeDays":2,"daysSinceLastSession":0},{"name":"ClaudeCode","sessions":3,"inputTokens":104,"outputTokens":46489,"cacheWriteTokens":238960,"cacheReadTokens":1255157,"costUSD":1.9702941000000003,"totalTurns":66,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-16T20:58:53.636Z","lastSeen":"2026-04-01T03:19:24.808Z","dailyStats":{"2026-03-16":{"inputTokens":32,"outputTokens":4069,"costUSD":0.2693058},"2026-03-18":{"inputTokens":18,"outputTokens":11853,"costUSD":0.28349625},"2026-03-19":{"inputTokens":16,"outputTokens":10232,"costUSD":0.5763067500000001},"2026-04-01":{"inputTokens":38,"outputTokens":20335,"costUSD":0.8411853}},"weeklyStats":{"2026-W12":{"costUSD":1.1291088,"sessions":2},"2026-W14":{"costUSD":0.8411853,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":104,"outputTokens":46489,"cacheWriteTokens":238960,"cacheReadTokens":1255157,"costUSD":1.9702940999999998,"turns":66,"pct":100}],"cacheHitRate":99.99,"costPerTurn":0.029853,"outputInputRatio":447.01,"avgSessionDurationMins":87,"longestSessionMins":114,"activeDays":4,"daysSinceLastSession":14},{"name":"UC113-Extract-PIDs","sessions":1,"inputTokens":1979,"outputTokens":25384,"cacheWriteTokens":98223,"cacheReadTokens":3879556,"costUSD":1.9189000500000002,"totalTurns":61,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-18T02:13:04.469Z","lastSeen":"2026-03-18T02:45:31.304Z","dailyStats":{"2026-03-18":{"inputTokens":1979,"outputTokens":25384,"costUSD":1.9189000500000002}},"weeklyStats":{"2026-W12":{"costUSD":1.9189000500000002,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":1979,"outputTokens":25384,"cacheWriteTokens":98223,"cacheReadTokens":3879556,"costUSD":1.9189000500000002,"turns":61,"pct":100}],"cacheHitRate":99.95,"costPerTurn":0.031457,"outputInputRatio":12.827,"avgSessionDurationMins":32,"longestSessionMins":32,"activeDays":1,"daysSinceLastSession":28},{"name":"harness-core","sessions":1,"inputTokens":18467,"outputTokens":31316,"cacheWriteTokens":185306,"cacheReadTokens":1220714,"costUSD":1.5862527,"totalTurns":26,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-30T22:27:42.320Z","lastSeen":"2026-03-30T23:24:03.411Z","dailyStats":{"2026-03-30":{"inputTokens":18467,"outputTokens":31316,"costUSD":1.5862527}},"weeklyStats":{"2026-W14":{"costUSD":1.5862527,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":18467,"outputTokens":31316,"cacheWriteTokens":185306,"cacheReadTokens":1220714,"costUSD":1.5862527,"turns":26,"pct":100}],"cacheHitRate":98.51,"costPerTurn":0.06101,"outputInputRatio":1.696,"avgSessionDurationMins":56,"longestSessionMins":56,"activeDays":1,"daysSinceLastSession":16},{"name":"UC92-Chat-with-GeoTech-Reports","sessions":4,"inputTokens":3817,"outputTokens":15086,"cacheWriteTokens":118299,"cacheReadTokens":558555,"costUSD":0.8489287499999999,"totalTurns":41,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-17T00:48:16.484Z","lastSeen":"2026-03-18T01:58:47.985Z","dailyStats":{"2026-03-18":{"inputTokens":3727,"outputTokens":11109,"costUSD":0.5967006},"2026-03-17":{"inputTokens":90,"outputTokens":3977,"costUSD":0.25222815}},"weeklyStats":{"2026-W12":{"costUSD":0.8489287500000001,"sessions":4}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":3817,"outputTokens":15086,"cacheWriteTokens":118299,"cacheReadTokens":558555,"costUSD":0.8489287500000001,"turns":41,"pct":100}],"cacheHitRate":99.32,"costPerTurn":0.020706,"outputInputRatio":3.952,"avgSessionDurationMins":295,"longestSessionMins":1176,"activeDays":2,"daysSinceLastSession":28},{"name":"SecondBrain","sessions":2,"inputTokens":35,"outputTokens":5323,"cacheWriteTokens":74249,"cacheReadTokens":512482,"costUSD":0.51212835,"totalTurns":20,"models":["claude-sonnet-4-6","claude-opus-4-6"],"firstSeen":"2026-03-30T23:41:36.405Z","lastSeen":"2026-03-31T22:40:25.763Z","dailyStats":{"2026-03-31":{"inputTokens":4,"outputTokens":878,"costUSD":0.09298875000000001},"2026-03-30":{"inputTokens":31,"outputTokens":4445,"costUSD":0.41913960000000006}},"weeklyStats":{"2026-W14":{"costUSD":0.51212835,"sessions":2}},"modelBreakdown":[{"model":"claude-opus-4-6","inputTokens":31,"outputTokens":4445,"cacheWriteTokens":54492,"cacheReadTokens":493422,"costUSD":0.41913960000000006,"turns":18,"pct":81.8},{"model":"claude-sonnet-4-6","inputTokens":4,"outputTokens":878,"cacheWriteTokens":19757,"cacheReadTokens":19060,"costUSD":0.09298875000000001,"turns":2,"pct":18.2}],"cacheHitRate":99.99,"costPerTurn":0.025606,"outputInputRatio":152.086,"avgSessionDurationMins":13,"longestSessionMins":13,"activeDays":2,"daysSinceLastSession":15}];
+// â”€â”€â”€ Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const ALL_PROJECT_DATA = [{"name":"occpl-server","sessions":12,"inputTokens":36483,"outputTokens":535759,"cacheWriteTokens":5656680,"cacheReadTokens":67304729,"costUSD":49.5498027,"totalTurns":1039,"models":["claude-sonnet-4-6","claude-opus-4-6"],"firstSeen":"2026-03-10T03:34:26.925Z","lastSeen":"2026-04-16T03:07:58.167Z","dailyStats":{"2026-03-28":{"inputTokens":4615,"outputTokens":67254,"costUSD":5.193124349999999},"2026-03-30":{"inputTokens":1167,"outputTokens":80791,"costUSD":9.009586950000003},"2026-03-31":{"inputTokens":59,"outputTokens":19042,"costUSD":2.1490067999999996},"2026-04-01":{"inputTokens":1264,"outputTokens":31311,"costUSD":6.559473900000002},"2026-04-05":{"inputTokens":4228,"outputTokens":44768,"costUSD":4.949488050000001},"2026-04-07":{"inputTokens":29,"outputTokens":3230,"costUSD":0.3471045},"2026-04-10":{"inputTokens":6,"outputTokens":573,"costUSD":0.36577544999999995},"2026-04-12":{"inputTokens":110,"outputTokens":33236,"costUSD":3.9435483000000002},"2026-03-10":{"inputTokens":454,"outputTokens":27253,"costUSD":1.0450545},"2026-03-11":{"inputTokens":37,"outputTokens":15540,"costUSD":2.0464698},"2026-03-15":{"inputTokens":41,"outputTokens":23147,"costUSD":1.1359050000000002},"2026-04-15":{"inputTokens":121,"outputTokens":26140,"costUSD":2.1740181},"2026-04-16":{"inputTokens":3965,"outputTokens":39077,"costUSD":3.00730365},"2026-04-11":{"inputTokens":19100,"outputTokens":46419,"costUSD":2.7251241000000004},"2026-04-08":{"inputTokens":84,"outputTokens":49694,"costUSD":2.588914499999999},"2026-04-13":{"inputTokens":8,"outputTokens":636,"costUSD":0.43622504999999995},"2026-04-02":{"inputTokens":1195,"outputTokens":27648,"costUSD":1.8736796999999994}},"weeklyStats":{"2026-W13":{"costUSD":5.193124349999999,"sessions":2},"2026-W14":{"costUSD":19.591747349999984,"sessions":3},"2026-W15":{"costUSD":11.860269900000004,"sessions":6},"2026-W16":{"costUSD":8.677231800000005,"sessions":3},"2026-W11":{"costUSD":4.227429300000001,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":36417,"outputTokens":510114,"cacheWriteTokens":5399781,"cacheReadTokens":64536335,"costUSD":47.371040250000036,"turns":993,"pct":95.6},{"model":"claude-opus-4-6","inputTokens":66,"outputTokens":25645,"cacheWriteTokens":256899,"cacheReadTokens":2768394,"costUSD":2.1787624500000007,"turns":46,"pct":4.4}],"sessionsSummary":[{"date":"2026-03-28","costUSD":16.452298350000007,"turnCount":273,"inputTokens":1356,"outputTokens":116544,"cacheWriteTokens":2214133,"cacheReadTokens":21323572,"durationMins":5780,"model":"claude-sonnet-4-6"},{"date":"2026-04-05","costUSD":3.789735900000001,"turnCount":82,"inputTokens":4198,"outputTokens":40435,"cacheWriteTokens":367010,"cacheReadTokens":5981098,"durationMins":63,"model":"claude-sonnet-4-6"},{"date":"2026-04-07","costUSD":0.22093514999999997,"turnCount":12,"inputTokens":18,"outputTokens":1954,"cacheWriteTokens":29573,"cacheReadTokens":268908,"durationMins":3,"model":"claude-sonnet-4-6"},{"date":"2026-04-01","costUSD":3.6521826,"turnCount":87,"inputTokens":1202,"outputTokens":23303,"cacheWriteTokens":561108,"cacheReadTokens":3982922,"durationMins":15842,"model":"claude-sonnet-4-6"},{"date":"2026-03-10","costUSD":4.227429300000001,"turnCount":88,"inputTokens":532,"outputTokens":65940,"cacheWriteTokens":484610,"cacheReadTokens":4731486,"durationMins":7507,"model":"claude-sonnet-4-6"},{"date":"2026-04-15","costUSD":5.181321750000001,"turnCount":134,"inputTokens":4086,"outputTokens":65217,"cacheWriteTokens":461261,"cacheReadTokens":8203600,"durationMins":1502,"model":"claude-sonnet-4-6"},{"date":"2026-04-11","costUSD":3.2885713500000002,"turnCount":73,"inputTokens":19117,"outputTokens":51772,"cacheWriteTokens":341485,"cacheReadTokens":3913572,"durationMins":72,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":2.588914499999999,"turnCount":62,"inputTokens":84,"outputTokens":49694,"cacheWriteTokens":239688,"cacheReadTokens":3148075,"durationMins":85,"model":"claude-sonnet-4-6"},{"date":"2026-03-28","costUSD":4.9495455,"turnCount":105,"inputTokens":4592,"outputTokens":64114,"cacheWriteTokens":399820,"cacheReadTokens":8249115,"durationMins":79,"model":"claude-sonnet-4-6"},{"date":"2026-04-12","costUSD":3.1990192499999988,"turnCount":65,"inputTokens":92,"outputTokens":27862,"cacheWriteTokens":360909,"cacheReadTokens":4758015,"durationMins":625,"model":"claude-sonnet-4-6"},{"date":"2026-04-07","costUSD":0.12616934999999999,"turnCount":5,"inputTokens":11,"outputTokens":1276,"cacheWriteTokens":21949,"cacheReadTokens":82292,"durationMins":3,"model":"claude-sonnet-4-6"},{"date":"2026-04-02","costUSD":1.8736796999999994,"turnCount":53,"inputTokens":1195,"outputTokens":27648,"cacheWriteTokens":175134,"cacheReadTokens":2662074,"durationMins":51,"model":"claude-sonnet-4-6"}],"cacheHitRate":99.95,"costPerTurn":0.04769,"outputInputRatio":14.685,"avgSessionDurationMins":2634,"longestSessionMins":15842,"activeDays":17,"daysSinceLastSession":0},{"name":"harness-ux","sessions":23,"inputTokens":20167,"outputTokens":429284,"cacheWriteTokens":4647336,"cacheReadTokens":52902738,"costUSD":39.7980924,"totalTurns":883,"models":["claude-sonnet-4-6","<synthetic>","claude-opus-4-6"],"firstSeen":"2026-03-25T22:00:55.137Z","lastSeen":"2026-04-15T02:32:19.492Z","dailyStats":{"2026-04-13":{"inputTokens":31,"outputTokens":10373,"costUSD":0.5983535999999998},"2026-04-08":{"inputTokens":4039,"outputTokens":116074,"costUSD":9.562341150000002},"2026-03-31":{"inputTokens":2190,"outputTokens":7668,"costUSD":0.8481984},"2026-03-25":{"inputTokens":63,"outputTokens":3084,"costUSD":0.2275596},"2026-03-26":{"inputTokens":6303,"outputTokens":52758,"costUSD":4.081435500000001},"2026-04-15":{"inputTokens":48,"outputTokens":14991,"costUSD":1.4842238999999997},"2026-03-30":{"inputTokens":2825,"outputTokens":65733,"costUSD":6.14244705},"2026-04-07":{"inputTokens":2881,"outputTokens":67438,"costUSD":3.613872000000001},"2026-04-09":{"inputTokens":580,"outputTokens":39629,"costUSD":6.654972299999999},"2026-04-14":{"inputTokens":1156,"outputTokens":33596,"costUSD":4.907159699999999},"2026-04-01":{"inputTokens":51,"outputTokens":17940,"costUSD":1.6775292000000002}},"weeklyStats":{"2026-W16":{"costUSD":6.9897371999999995,"sessions":4},"2026-W15":{"costUSD":19.83118545,"sessions":11},"2026-W14":{"costUSD":8.66817465,"sessions":5},"2026-W13":{"costUSD":4.3089951000000015,"sessions":4}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":20164,"outputTokens":429102,"cacheWriteTokens":4605900,"cacheReadTokens":52902738,"costUSD":39.63996839999998,"turns":874,"pct":99.6},{"model":"claude-opus-4-6","inputTokens":3,"outputTokens":182,"cacheWriteTokens":41436,"cacheReadTokens":0,"costUSD":0.158124,"turns":1,"pct":0.4},{"model":"<synthetic>","inputTokens":0,"outputTokens":0,"cacheWriteTokens":0,"cacheReadTokens":0,"costUSD":0,"turns":8,"pct":0}],"sessionsSummary":[{"date":"2026-04-13","costUSD":0.07430400000000001,"turnCount":1,"inputTokens":3,"outputTokens":83,"cacheWriteTokens":19480,"cacheReadTokens":0,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.046796700000000004,"turnCount":3,"inputTokens":7,"outputTokens":1065,"cacheWriteTokens":5344,"cacheReadTokens":35869,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-03-31","costUSD":0.22796909999999998,"turnCount":3,"inputTokens":7,"outputTokens":1816,"cacheWriteTokens":51786,"cacheReadTokens":21702,"durationMins":1152,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.19569045000000002,"turnCount":3,"inputTokens":7,"outputTokens":7204,"cacheWriteTokens":21153,"cacheReadTokens":27619,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-03-25","costUSD":1.7174544,"turnCount":62,"inputTokens":1058,"outputTokens":15652,"cacheWriteTokens":236400,"cacheReadTokens":1976668,"durationMins":167,"model":"claude-sonnet-4-6"},{"date":"2026-04-15","costUSD":0.27511874999999997,"turnCount":17,"inputTokens":21,"outputTokens":3154,"cacheWriteTokens":30923,"cacheReadTokens":372615,"durationMins":22,"model":"claude-sonnet-4-6"},{"date":"2026-04-15","costUSD":0.07514775,"turnCount":1,"inputTokens":3,"outputTokens":78,"cacheWriteTokens":19725,"cacheReadTokens":0,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-03-26","costUSD":1.5427079999999997,"turnCount":57,"inputTokens":2688,"outputTokens":24187,"cacheWriteTokens":111098,"cacheReadTokens":2517405,"durationMins":33,"model":"claude-sonnet-4-6"},{"date":"2026-03-30","costUSD":1.1002005000000001,"turnCount":46,"inputTokens":282,"outputTokens":10346,"cacheWriteTokens":158634,"cacheReadTokens":1164290,"durationMins":1593,"model":"claude-opus-4-6"},{"date":"2026-04-07","costUSD":15.903780300000001,"turnCount":258,"inputTokens":5855,"outputTokens":148075,"cacheWriteTokens":1823070,"cacheReadTokens":22761926,"durationMins":2884,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.07956735,"turnCount":3,"inputTokens":6,"outputTokens":565,"cacheWriteTokens":16641,"cacheReadTokens":28902,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-13","costUSD":6.5651667,"turnCount":141,"inputTokens":1208,"outputTokens":55645,"cacheWriteTokens":877378,"cacheReadTokens":8122334,"durationMins":1609,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.061550549999999996,"turnCount":3,"inputTokens":7,"outputTokens":1838,"cacheWriteTokens":6193,"cacheReadTokens":35786,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-04-01","costUSD":3.0904639500000006,"turnCount":55,"inputTokens":1323,"outputTokens":41552,"cacheWriteTokens":417543,"cacheReadTokens":2991429,"durationMins":8728,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.0673065,"turnCount":3,"inputTokens":3,"outputTokens":11,"cacheWriteTokens":17902,"cacheReadTokens":0,"durationMins":22,"model":"claude-sonnet-4-6"},{"date":"2026-03-26","costUSD":0.11595915,"turnCount":4,"inputTokens":10,"outputTokens":1742,"cacheWriteTokens":20377,"cacheReadTokens":44618,"durationMins":3,"model":"claude-sonnet-4-6"},{"date":"2026-03-31","costUSD":1.4971609500000003,"turnCount":36,"inputTokens":2211,"outputTokens":18586,"cacheWriteTokens":214091,"cacheReadTokens":1362989,"durationMins":404,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.053244,"turnCount":1,"inputTokens":3,"outputTokens":268,"cacheWriteTokens":13124,"cacheReadTokens":0,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.15632445000000003,"turnCount":9,"inputTokens":222,"outputTokens":1550,"cacheWriteTokens":23197,"cacheReadTokens":151399,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-03-26","costUSD":0.9328735500000003,"turnCount":38,"inputTokens":2610,"outputTokens":14261,"cacheWriteTokens":59677,"cacheReadTokens":1624466,"durationMins":30,"model":"claude-sonnet-4-6"},{"date":"2026-04-07","costUSD":0.7464378,"turnCount":9,"inputTokens":78,"outputTokens":25106,"cacheWriteTokens":81132,"cacheReadTokens":217896,"durationMins":67,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.07249695,"turnCount":4,"inputTokens":9,"outputTokens":931,"cacheWriteTokens":10995,"cacheReadTokens":57579,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-03-30","costUSD":5.200370549999998,"turnCount":126,"inputTokens":2546,"outputTokens":55569,"cacheWriteTokens":411473,"cacheReadTokens":9387246,"durationMins":62,"model":"claude-sonnet-4-6"}],"cacheHitRate":99.96,"costPerTurn":0.045071,"outputInputRatio":21.286,"avgSessionDurationMins":932,"longestSessionMins":8728,"activeDays":11,"daysSinceLastSession":1},{"name":"beca-engineering-document-processor","sessions":6,"inputTokens":26093,"outputTokens":208609,"cacheWriteTokens":2055367,"cacheReadTokens":21467340,"costUSD":17.355242250000003,"totalTurns":319,"models":["claude-sonnet-4-6","<synthetic>"],"firstSeen":"2026-03-18T02:51:57.571Z","lastSeen":"2026-03-29T21:59:35.288Z","dailyStats":{"2026-03-18":{"inputTokens":16748,"outputTokens":53666,"costUSD":2.3866673999999994},"2026-03-19":{"inputTokens":1372,"outputTokens":68138,"costUSD":5.544699150000001},"2026-03-23":{"inputTokens":38,"outputTokens":6205,"costUSD":0.44237775},"2026-03-29":{"inputTokens":3774,"outputTokens":5525,"costUSD":0.42055440000000005},"2026-03-26":{"inputTokens":25,"outputTokens":2305,"costUSD":0.2393013},"2026-03-22":{"inputTokens":4136,"outputTokens":72770,"costUSD":8.32164225}},"weeklyStats":{"2026-W12":{"costUSD":7.93136655,"sessions":2},"2026-W13":{"costUSD":9.003321300000001,"sessions":4},"2026-W14":{"costUSD":0.42055440000000005,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":26093,"outputTokens":208609,"cacheWriteTokens":2055367,"cacheReadTokens":21467340,"costUSD":17.35524225000001,"turns":316,"pct":100},{"model":"<synthetic>","inputTokens":0,"outputTokens":0,"cacheWriteTokens":0,"cacheReadTokens":0,"costUSD":0,"turns":3,"pct":0}],"sessionsSummary":[{"date":"2026-03-18","costUSD":5.165282550000001,"turnCount":62,"inputTokens":16758,"outputTokens":67622,"cacheWriteTokens":800019,"cacheReadTokens":3668691,"durationMins":1575,"model":"claude-sonnet-4-6"},{"date":"2026-03-23","costUSD":0.4038306,"turnCount":21,"inputTokens":31,"outputTokens":5722,"cacheWriteTokens":49202,"cacheReadTokens":444667,"durationMins":11,"model":"claude-sonnet-4-6"},{"date":"2026-03-29","costUSD":0.42055440000000005,"turnCount":15,"inputTokens":3774,"outputTokens":5525,"cacheWriteTokens":60528,"cacheReadTokens":331258,"durationMins":52,"model":"claude-sonnet-4-6"},{"date":"2026-03-26","costUSD":0.2393013,"turnCount":13,"inputTokens":25,"outputTokens":2305,"cacheWriteTokens":30492,"cacheReadTokens":301021,"durationMins":6,"model":"claude-sonnet-4-6"},{"date":"2026-03-23","costUSD":0.03854715,"turnCount":3,"inputTokens":7,"outputTokens":483,"cacheWriteTokens":6391,"cacheReadTokens":24383,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-03-18","costUSD":11.087726250000003,"turnCount":205,"inputTokens":5498,"outputTokens":126952,"cacheWriteTokens":1108735,"cacheReadTokens":16697320,"durationMins":6973,"model":"claude-sonnet-4-6"}],"cacheHitRate":99.88,"costPerTurn":0.054405,"outputInputRatio":7.995,"avgSessionDurationMins":1723,"longestSessionMins":6973,"activeDays":6,"daysSinceLastSession":17},{"name":"AgentEmployee","sessions":5,"inputTokens":6715,"outputTokens":156320,"cacheWriteTokens":1996514,"cacheReadTokens":21706972,"costUSD":16.3639641,"totalTurns":278,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-11T23:16:19.125Z","lastSeen":"2026-03-27T00:33:17.311Z","dailyStats":{"2026-03-27":{"inputTokens":119,"outputTokens":5200,"costUSD":0.4988412},"2026-03-12":{"inputTokens":31,"outputTokens":6401,"costUSD":0.44242064999999997},"2026-03-16":{"inputTokens":3758,"outputTokens":100505,"costUSD":9.591714750000001},"2026-03-18":{"inputTokens":2807,"outputTokens":44214,"costUSD":5.830987499999999}},"weeklyStats":{"2026-W13":{"costUSD":0.4988412,"sessions":4},"2026-W11":{"costUSD":0.44242064999999997,"sessions":1},"2026-W12":{"costUSD":15.422702249999999,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":6715,"outputTokens":156320,"cacheWriteTokens":1996514,"cacheReadTokens":21706972,"costUSD":16.363964099999993,"turns":278,"pct":100}],"sessionsSummary":[{"date":"2026-03-27","costUSD":0.18340320000000002,"turnCount":9,"inputTokens":89,"outputTokens":1859,"cacheWriteTokens":26592,"cacheReadTokens":185104,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-03-27","costUSD":0.049314,"turnCount":3,"inputTokens":7,"outputTokens":697,"cacheWriteTokens":5822,"cacheReadTokens":56685,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-03-27","costUSD":0.13045125,"turnCount":10,"inputTokens":15,"outputTokens":1525,"cacheWriteTokens":11751,"cacheReadTokens":211550,"durationMins":3,"model":"claude-sonnet-4-6"},{"date":"2026-03-11","costUSD":15.865122899999998,"turnCount":251,"inputTokens":6596,"outputTokens":151120,"cacheWriteTokens":1927582,"cacheReadTokens":21167008,"durationMins":8794,"model":"claude-sonnet-4-6"},{"date":"2026-03-27","costUSD":0.13567275,"turnCount":5,"inputTokens":8,"outputTokens":1119,"cacheWriteTokens":24767,"cacheReadTokens":86625,"durationMins":3,"model":"claude-sonnet-4-6"}],"cacheHitRate":99.97,"costPerTurn":0.058863,"outputInputRatio":23.279,"avgSessionDurationMins":1761,"longestSessionMins":8794,"activeDays":4,"daysSinceLastSession":20},{"name":"Frankly-AI-Platform","sessions":6,"inputTokens":3398,"outputTokens":109312,"cacheWriteTokens":1060787,"cacheReadTokens":10743485,"costUSD":8.85087075,"totalTurns":226,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-15T20:16:44.116Z","lastSeen":"2026-04-16T03:11:22.179Z","dailyStats":{"2026-04-08":{"inputTokens":144,"outputTokens":18422,"costUSD":2.389485150000001},"2026-03-25":{"inputTokens":14,"outputTokens":17481,"costUSD":0.37553190000000003},"2026-04-06":{"inputTokens":17,"outputTokens":29000,"costUSD":0.76888395},"2026-04-07":{"inputTokens":5,"outputTokens":15158,"costUSD":0.8340370500000001},"2026-04-15":{"inputTokens":14,"outputTokens":1890,"costUSD":0.30424905},"2026-04-16":{"inputTokens":3129,"outputTokens":18934,"costUSD":1.9879457999999999},"2026-03-15":{"inputTokens":69,"outputTokens":7778,"costUSD":1.6147836000000002},"2026-03-16":{"inputTokens":3,"outputTokens":637,"costUSD":0.51480525},"2026-04-11":{"inputTokens":3,"outputTokens":12,"costUSD":0.061149}},"weeklyStats":{"2026-W15":{"costUSD":4.05355515,"sessions":4},"2026-W13":{"costUSD":0.37553190000000003,"sessions":1},"2026-W16":{"costUSD":2.2921948500000005,"sessions":1},"2026-W12":{"costUSD":2.12958885,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":3398,"outputTokens":109312,"cacheWriteTokens":1060787,"cacheReadTokens":10743485,"costUSD":8.850870749999993,"turns":226,"pct":100}],"sessionsSummary":[{"date":"2026-04-08","costUSD":0.574767,"turnCount":16,"inputTokens":22,"outputTokens":5712,"cacheWriteTokens":100596,"cacheReadTokens":372620,"durationMins":198,"model":"claude-sonnet-4-6"},{"date":"2026-03-25","costUSD":1.9784529000000004,"turnCount":16,"inputTokens":36,"outputTokens":61639,"cacheWriteTokens":256020,"cacheReadTokens":312283,"durationMins":18657,"model":"claude-sonnet-4-6"},{"date":"2026-04-15","costUSD":2.2921948500000005,"turnCount":55,"inputTokens":3143,"outputTokens":20824,"cacheWriteTokens":336025,"cacheReadTokens":2367707,"durationMins":342,"model":"claude-sonnet-4-6"},{"date":"2026-03-15","costUSD":2.12958885,"turnCount":50,"inputTokens":72,"outputTokens":8415,"cacheWriteTokens":268723,"cacheReadTokens":3318122,"durationMins":1477,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":1.8147181499999998,"turnCount":88,"inputTokens":122,"outputTokens":12710,"cacheWriteTokens":83167,"cacheReadTokens":4372753,"durationMins":261,"model":"claude-sonnet-4-6"},{"date":"2026-04-11","costUSD":0.061149,"turnCount":1,"inputTokens":3,"outputTokens":12,"cacheWriteTokens":16256,"cacheReadTokens":0,"durationMins":0,"model":"claude-sonnet-4-6"}],"cacheHitRate":99.97,"costPerTurn":0.039163,"outputInputRatio":32.17,"avgSessionDurationMins":4187,"longestSessionMins":18657,"activeDays":9,"daysSinceLastSession":0},{"name":"BeamLoadCalculator","sessions":14,"inputTokens":11742,"outputTokens":161761,"cacheWriteTokens":634194,"cacheReadTokens":4667351,"costUSD":6.2400738,"totalTurns":138,"models":["claude-sonnet-4-6"],"firstSeen":"2026-04-13T03:53:50.740Z","lastSeen":"2026-04-15T03:30:39.002Z","dailyStats":{"2026-04-14":{"inputTokens":3942,"outputTokens":81375,"costUSD":3.470089800000001},"2026-04-13":{"inputTokens":27,"outputTokens":39582,"costUSD":1.1728492499999998},"2026-04-15":{"inputTokens":7773,"outputTokens":40804,"costUSD":1.5971347499999995}},"weeklyStats":{"2026-W16":{"costUSD":6.2400737999999984,"sessions":14}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":11742,"outputTokens":161761,"cacheWriteTokens":634194,"cacheReadTokens":4667351,"costUSD":6.2400737999999984,"turns":138,"pct":100}],"sessionsSummary":[{"date":"2026-04-14","costUSD":0.45309345,"turnCount":6,"inputTokens":11,"outputTokens":18925,"cacheWriteTokens":37941,"cacheReadTokens":89689,"durationMins":4,"model":"claude-sonnet-4-6"},{"date":"2026-04-13","costUSD":0.11057115,"turnCount":3,"inputTokens":6,"outputTokens":2356,"cacheWriteTokens":17641,"cacheReadTokens":30198,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-15","costUSD":0.5255275500000001,"turnCount":5,"inputTokens":1309,"outputTokens":18408,"cacheWriteTokens":54251,"cacheReadTokens":140131,"durationMins":4,"model":"claude-sonnet-4-6"},{"date":"2026-04-14","costUSD":0.5603896500000001,"turnCount":5,"inputTokens":312,"outputTokens":20018,"cacheWriteTokens":60021,"cacheReadTokens":113683,"durationMins":4,"model":"claude-sonnet-4-6"},{"date":"2026-04-14","costUSD":0.31828020000000007,"turnCount":11,"inputTokens":1315,"outputTokens":2103,"cacheWriteTokens":44964,"cacheReadTokens":380584,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-14","costUSD":0.7912393499999998,"turnCount":20,"inputTokens":26,"outputTokens":18321,"cacheWriteTokens":65157,"cacheReadTokens":906692,"durationMins":4,"model":"claude-sonnet-4-6"},{"date":"2026-04-15","costUSD":0.34123065,"turnCount":6,"inputTokens":1398,"outputTokens":14788,"cacheWriteTokens":23539,"cacheReadTokens":89818,"durationMins":3,"model":"claude-sonnet-4-6"},{"date":"2026-04-14","costUSD":0.35851379999999994,"turnCount":12,"inputTokens":1316,"outputTokens":2267,"cacheWriteTokens":48960,"cacheReadTokens":456536,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-15","costUSD":0.15816495,"turnCount":8,"inputTokens":143,"outputTokens":2903,"cacheWriteTokens":21149,"cacheReadTokens":116274,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-13","costUSD":0.336681,"turnCount":4,"inputTokens":10,"outputTokens":14478,"cacheWriteTokens":28446,"cacheReadTokens":42695,"durationMins":3,"model":"claude-sonnet-4-6"},{"date":"2026-04-15","costUSD":0.23306564999999999,"turnCount":10,"inputTokens":3607,"outputTokens":2514,"cacheWriteTokens":34011,"cacheReadTokens":189978,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-13","costUSD":0.7255971,"turnCount":6,"inputTokens":11,"outputTokens":22748,"cacheWriteTokens":95848,"cacheReadTokens":83047,"durationMins":9,"model":"claude-sonnet-4-6"},{"date":"2026-04-15","costUSD":0.33914595000000003,"turnCount":12,"inputTokens":1316,"outputTokens":2191,"cacheWriteTokens":45913,"cacheReadTokens":433864,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-14","costUSD":0.9885733500000001,"turnCount":30,"inputTokens":962,"outputTokens":19741,"cacheWriteTokens":56353,"cacheReadTokens":1594162,"durationMins":6,"model":"claude-sonnet-4-6"}],"cacheHitRate":99.75,"costPerTurn":0.045218,"outputInputRatio":13.776,"avgSessionDurationMins":3,"longestSessionMins":9,"activeDays":3,"daysSinceLastSession":0},{"name":"Beca-Proposal-Writer","sessions":23,"inputTokens":18446,"outputTokens":119965,"cacheWriteTokens":506315,"cacheReadTokens":2520371,"costUSD":4.509605550000001,"totalTurns":139,"models":["claude-sonnet-4-6"],"firstSeen":"2026-04-08T05:17:36.750Z","lastSeen":"2026-04-09T04:27:14.132Z","dailyStats":{"2026-04-09":{"inputTokens":18406,"outputTokens":106753,"costUSD":3.9238163999999998},"2026-04-08":{"inputTokens":40,"outputTokens":13212,"costUSD":0.5857891500000001}},"weeklyStats":{"2026-W15":{"costUSD":4.509605549999998,"sessions":23}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":18446,"outputTokens":119965,"cacheWriteTokens":506315,"cacheReadTokens":2520371,"costUSD":4.509605549999998,"turns":139,"pct":100}],"sessionsSummary":[{"date":"2026-04-09","costUSD":0.06775125,"turnCount":4,"inputTokens":9,"outputTokens":804,"cacheWriteTokens":10229,"cacheReadTokens":57685,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.27790650000000006,"turnCount":4,"inputTokens":8,"outputTokens":9490,"cacheWriteTokens":31598,"cacheReadTokens":56800,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.057855899999999995,"turnCount":3,"inputTokens":7,"outputTokens":1465,"cacheWriteTokens":6524,"cacheReadTokens":37983,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.07401795,"turnCount":4,"inputTokens":8,"outputTokens":1802,"cacheWriteTokens":8097,"cacheReadTokens":55334,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.5047227,"turnCount":5,"inputTokens":3155,"outputTokens":20453,"cacheWriteTokens":44822,"cacheReadTokens":67934,"durationMins":4,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.0350628,"turnCount":2,"inputTokens":64,"outputTokens":689,"cacheWriteTokens":4762,"cacheReadTokens":22261,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.16063439999999998,"turnCount":5,"inputTokens":11,"outputTokens":2043,"cacheWriteTokens":29408,"cacheReadTokens":65588,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.15110715,"turnCount":4,"inputTokens":5618,"outputTokens":2082,"cacheWriteTokens":23759,"cacheReadTokens":46423,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.14925135,"turnCount":10,"inputTokens":14,"outputTokens":1905,"cacheWriteTokens":19409,"cacheReadTokens":159502,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.20974125000000002,"turnCount":4,"inputTokens":10,"outputTokens":7063,"cacheWriteTokens":23635,"cacheReadTokens":50450,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.2214873,"turnCount":9,"inputTokens":3634,"outputTokens":2111,"cacheWriteTokens":34236,"cacheReadTokens":168451,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.15898545,"turnCount":8,"inputTokens":13,"outputTokens":2259,"cacheWriteTokens":22823,"cacheReadTokens":131584,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.20935964999999998,"turnCount":4,"inputTokens":10,"outputTokens":7289,"cacheWriteTokens":23021,"cacheReadTokens":45553,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.10356975,"turnCount":4,"inputTokens":8,"outputTokens":2041,"cacheWriteTokens":15981,"cacheReadTokens":43340,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.17283495000000001,"turnCount":4,"inputTokens":8,"outputTokens":5169,"cacheWriteTokens":21575,"cacheReadTokens":47899,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.216357,"turnCount":4,"inputTokens":10,"outputTokens":7876,"cacheWriteTokens":22646,"cacheReadTokens":44215,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.0819753,"turnCount":4,"inputTokens":9,"outputTokens":1285,"cacheWriteTokens":11802,"cacheReadTokens":61386,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-08","costUSD":0.10687695000000001,"turnCount":6,"inputTokens":9,"outputTokens":1036,"cacheWriteTokens":17829,"cacheReadTokens":81504,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.1379754,"turnCount":3,"inputTokens":7,"outputTokens":5931,"cacheWriteTokens":9856,"cacheReadTokens":40098,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.2100678,"turnCount":5,"inputTokens":9,"outputTokens":5989,"cacheWriteTokens":25968,"cacheReadTokens":76086,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.7537723500000001,"turnCount":33,"inputTokens":135,"outputTokens":18948,"cacheWriteTokens":45535,"cacheReadTokens":994637,"durationMins":5,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.21884685,"turnCount":3,"inputTokens":7,"outputTokens":9504,"cacheWriteTokens":17055,"cacheReadTokens":41032,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-04-09","costUSD":0.22944554999999997,"turnCount":7,"inputTokens":5683,"outputTokens":2731,"cacheWriteTokens":35745,"cacheReadTokens":124626,"durationMins":1,"model":"claude-sonnet-4-6"}],"cacheHitRate":99.27,"costPerTurn":0.032443,"outputInputRatio":6.504,"avgSessionDurationMins":2,"longestSessionMins":5,"activeDays":2,"daysSinceLastSession":6},{"name":"C--Users-AG192","sessions":3,"inputTokens":53,"outputTokens":14996,"cacheWriteTokens":415078,"cacheReadTokens":1137865,"costUSD":2.123001,"totalTurns":21,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-29T22:57:44.597Z","lastSeen":"2026-04-15T02:09:06.574Z","dailyStats":{"2026-04-15":{"inputTokens":9,"outputTokens":68,"costUSD":0.23866199999999999},"2026-03-29":{"inputTokens":44,"outputTokens":14928,"costUSD":1.884339}},"weeklyStats":{"2026-W16":{"costUSD":0.23866199999999999,"sessions":2},"2026-W14":{"costUSD":1.884339,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":53,"outputTokens":14996,"cacheWriteTokens":415078,"cacheReadTokens":1137865,"costUSD":2.1230009999999995,"turns":21,"pct":100}],"sessionsSummary":[{"date":"2026-04-15","costUSD":0.06999899999999999,"turnCount":1,"inputTokens":3,"outputTokens":12,"cacheWriteTokens":18616,"cacheReadTokens":0,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-04-15","costUSD":0.168663,"turnCount":2,"inputTokens":6,"outputTokens":56,"cacheWriteTokens":44748,"cacheReadTokens":0,"durationMins":8,"model":"claude-sonnet-4-6"},{"date":"2026-03-29","costUSD":1.884339,"turnCount":18,"inputTokens":44,"outputTokens":14928,"cacheWriteTokens":351714,"cacheReadTokens":1137865,"durationMins":19,"model":"claude-sonnet-4-6"}],"cacheHitRate":100,"costPerTurn":0.101095,"outputInputRatio":282.943,"avgSessionDurationMins":14,"longestSessionMins":19,"activeDays":2,"daysSinceLastSession":1},{"name":"ClaudeCode","sessions":3,"inputTokens":104,"outputTokens":46489,"cacheWriteTokens":238960,"cacheReadTokens":1255157,"costUSD":1.9702941000000003,"totalTurns":66,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-16T20:58:53.636Z","lastSeen":"2026-04-01T03:19:24.808Z","dailyStats":{"2026-03-16":{"inputTokens":32,"outputTokens":4069,"costUSD":0.2693058},"2026-03-18":{"inputTokens":18,"outputTokens":11853,"costUSD":0.28349625},"2026-03-19":{"inputTokens":16,"outputTokens":10232,"costUSD":0.5763067500000001},"2026-04-01":{"inputTokens":38,"outputTokens":20335,"costUSD":0.8411853}},"weeklyStats":{"2026-W12":{"costUSD":1.1291088,"sessions":2},"2026-W14":{"costUSD":0.8411853,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":104,"outputTokens":46489,"cacheWriteTokens":238960,"cacheReadTokens":1255157,"costUSD":1.9702940999999998,"turns":66,"pct":100}],"sessionsSummary":[{"date":"2026-03-16","costUSD":0.2693058,"turnCount":20,"inputTokens":32,"outputTokens":4069,"cacheWriteTokens":34288,"cacheReadTokens":265316,"durationMins":35,"model":"claude-sonnet-4-6"},{"date":"2026-03-18","costUSD":0.8598030000000002,"turnCount":22,"inputTokens":34,"outputTokens":22085,"cacheWriteTokens":110398,"cacheReadTokens":381445,"durationMins":111,"model":"claude-sonnet-4-6"},{"date":"2026-04-01","costUSD":0.8411853,"turnCount":24,"inputTokens":38,"outputTokens":20335,"cacheWriteTokens":94274,"cacheReadTokens":608396,"durationMins":114,"model":"claude-sonnet-4-6"}],"cacheHitRate":99.99,"costPerTurn":0.029853,"outputInputRatio":447.01,"avgSessionDurationMins":87,"longestSessionMins":114,"activeDays":4,"daysSinceLastSession":14},{"name":"UC113-Extract-PIDs","sessions":1,"inputTokens":1979,"outputTokens":25384,"cacheWriteTokens":98223,"cacheReadTokens":3879556,"costUSD":1.9189000500000002,"totalTurns":61,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-18T02:13:04.469Z","lastSeen":"2026-03-18T02:45:31.304Z","dailyStats":{"2026-03-18":{"inputTokens":1979,"outputTokens":25384,"costUSD":1.9189000500000002}},"weeklyStats":{"2026-W12":{"costUSD":1.9189000500000002,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":1979,"outputTokens":25384,"cacheWriteTokens":98223,"cacheReadTokens":3879556,"costUSD":1.9189000500000002,"turns":61,"pct":100}],"sessionsSummary":[{"date":"2026-03-18","costUSD":1.9189000500000002,"turnCount":61,"inputTokens":1979,"outputTokens":25384,"cacheWriteTokens":98223,"cacheReadTokens":3879556,"durationMins":32,"model":"claude-sonnet-4-6"}],"cacheHitRate":99.95,"costPerTurn":0.031457,"outputInputRatio":12.827,"avgSessionDurationMins":32,"longestSessionMins":32,"activeDays":1,"daysSinceLastSession":29},{"name":"harness-core","sessions":1,"inputTokens":18467,"outputTokens":31316,"cacheWriteTokens":185306,"cacheReadTokens":1220714,"costUSD":1.5862527,"totalTurns":26,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-30T22:27:42.320Z","lastSeen":"2026-03-30T23:24:03.411Z","dailyStats":{"2026-03-30":{"inputTokens":18467,"outputTokens":31316,"costUSD":1.5862527}},"weeklyStats":{"2026-W14":{"costUSD":1.5862527,"sessions":1}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":18467,"outputTokens":31316,"cacheWriteTokens":185306,"cacheReadTokens":1220714,"costUSD":1.5862527,"turns":26,"pct":100}],"sessionsSummary":[{"date":"2026-03-30","costUSD":1.5862527,"turnCount":26,"inputTokens":18467,"outputTokens":31316,"cacheWriteTokens":185306,"cacheReadTokens":1220714,"durationMins":56,"model":"claude-sonnet-4-6"}],"cacheHitRate":98.51,"costPerTurn":0.06101,"outputInputRatio":1.696,"avgSessionDurationMins":56,"longestSessionMins":56,"activeDays":1,"daysSinceLastSession":16},{"name":"UC92-Chat-with-GeoTech-Reports","sessions":4,"inputTokens":3817,"outputTokens":15086,"cacheWriteTokens":118299,"cacheReadTokens":558555,"costUSD":0.8489287499999999,"totalTurns":41,"models":["claude-sonnet-4-6"],"firstSeen":"2026-03-17T00:48:16.484Z","lastSeen":"2026-03-18T01:58:47.985Z","dailyStats":{"2026-03-18":{"inputTokens":3727,"outputTokens":11109,"costUSD":0.5967006},"2026-03-17":{"inputTokens":90,"outputTokens":3977,"costUSD":0.25222815}},"weeklyStats":{"2026-W12":{"costUSD":0.8489287500000001,"sessions":4}},"modelBreakdown":[{"model":"claude-sonnet-4-6","inputTokens":3817,"outputTokens":15086,"cacheWriteTokens":118299,"cacheReadTokens":558555,"costUSD":0.8489287500000001,"turns":41,"pct":100}],"sessionsSummary":[{"date":"2026-03-18","costUSD":0.14377275,"turnCount":3,"inputTokens":7,"outputTokens":3727,"cacheWriteTokens":21577,"cacheReadTokens":23110,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-03-18","costUSD":0.17773394999999997,"turnCount":11,"inputTokens":1825,"outputTokens":2983,"cacheWriteTokens":21427,"cacheReadTokens":157209,"durationMins":1,"model":"claude-sonnet-4-6"},{"date":"2026-03-18","costUSD":0.2751939,"turnCount":14,"inputTokens":1895,"outputTokens":4399,"cacheWriteTokens":37448,"cacheReadTokens":210313,"durationMins":2,"model":"claude-sonnet-4-6"},{"date":"2026-03-17","costUSD":0.25222815,"turnCount":13,"inputTokens":90,"outputTokens":3977,"cacheWriteTokens":37847,"cacheReadTokens":167923,"durationMins":1176,"model":"claude-sonnet-4-6"}],"cacheHitRate":99.32,"costPerTurn":0.020706,"outputInputRatio":3.952,"avgSessionDurationMins":295,"longestSessionMins":1176,"activeDays":2,"daysSinceLastSession":29},{"name":"SecondBrain","sessions":2,"inputTokens":35,"outputTokens":5323,"cacheWriteTokens":74249,"cacheReadTokens":512482,"costUSD":0.51212835,"totalTurns":20,"models":["claude-sonnet-4-6","claude-opus-4-6"],"firstSeen":"2026-03-30T23:41:36.405Z","lastSeen":"2026-03-31T22:40:25.763Z","dailyStats":{"2026-03-31":{"inputTokens":4,"outputTokens":878,"costUSD":0.09298875000000001},"2026-03-30":{"inputTokens":31,"outputTokens":4445,"costUSD":0.41913960000000006}},"weeklyStats":{"2026-W14":{"costUSD":0.51212835,"sessions":2}},"modelBreakdown":[{"model":"claude-opus-4-6","inputTokens":31,"outputTokens":4445,"cacheWriteTokens":54492,"cacheReadTokens":493422,"costUSD":0.41913960000000006,"turns":18,"pct":81.8},{"model":"claude-sonnet-4-6","inputTokens":4,"outputTokens":878,"cacheWriteTokens":19757,"cacheReadTokens":19060,"costUSD":0.09298875000000001,"turns":2,"pct":18.2}],"sessionsSummary":[{"date":"2026-03-31","costUSD":0.09298875000000001,"turnCount":2,"inputTokens":4,"outputTokens":878,"cacheWriteTokens":19757,"cacheReadTokens":19060,"durationMins":0,"model":"claude-sonnet-4-6"},{"date":"2026-03-30","costUSD":0.41913960000000006,"turnCount":18,"inputTokens":31,"outputTokens":4445,"cacheWriteTokens":54492,"cacheReadTokens":493422,"durationMins":13,"model":"claude-opus-4-6"}],"cacheHitRate":99.99,"costPerTurn":0.025606,"outputInputRatio":152.086,"avgSessionDurationMins":13,"longestSessionMins":13,"activeDays":2,"daysSinceLastSession":15}];
+
+// â”€â”€â”€ Date bounds â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const DATA_MIN_DATE = ALL_DAYS.length ? ALL_DAYS[0] : '';
+const DATA_MAX_DATE = ALL_DAYS.length ? ALL_DAYS[ALL_DAYS.length - 1] : '';
+(function initDateInputs() {
+  document.getElementById('dateFrom').value = DATA_MIN_DATE;
+  document.getElementById('dateTo').value   = DATA_MAX_DATE;
+  document.getElementById('dateFrom').min   = DATA_MIN_DATE;
+  document.getElementById('dateFrom').max   = DATA_MAX_DATE;
+  document.getElementById('dateTo').min     = DATA_MIN_DATE;
+  document.getElementById('dateTo').max     = DATA_MAX_DATE;
+})();
 
 // Totals for "all" view
 const TOTALS = {
-  costUSD: 147.327762,
+  costUSD: 151.627156,
   sessions: 103,
-  inputTokens: 143466,
-  outputTokens: 1808685,
-  cacheWriteTokens: 17255125,
-  cacheReadTokens: 183534569,
-  totalTurns: 3161,
+  inputTokens: 147499,
+  outputTokens: 1859604,
+  cacheWriteTokens: 17687308,
+  cacheReadTokens: 189877315,
+  totalTurns: 3257,
   cacheHitRate: 99.9,
-  costPerTurn: 0.046608,
-  outputInputRatio: 12.607,
-  avgSessionDurationMins: 967,
+  costPerTurn: 0.046554,
+  outputInputRatio: 12.608,
+  avgSessionDurationMins: 971,
   longestSessionMins: 18657,
   activeDays: 31,
 };
 
-let activeProject = null; // null = all
-
-// ─── Project selection ───────────────────────────────────────────────────────
+// â”€â”€â”€ Project selection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function selectProject(name) {
   activeProject = name;
 
@@ -1865,74 +1905,160 @@ function selectProject(name) {
     banner.style.display = 'none';
   }
 
-  // KPIs
-  if (!name) {
-    updateKPIs(TOTALS);
-  } else {
-    const p = ALL_PROJECT_DATA.find(x => x.name === name);
-    if (p) updateKPIs(p);
-  }
-
-  applyFilters();
-  updateSessionCount();
-  updateCharts(name);
+  refreshAll();
 }
 
-function updateCharts(name) {
-  let days, inputData, outputData, costData, pieLables, pieCosts;
-  let wkLabels, wkCosts, mdLabels, mdCosts;
+// â”€â”€â”€ Date range helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function onDateChange() {
+  dateFrom = document.getElementById('dateFrom').value || null;
+  dateTo   = document.getElementById('dateTo').value   || null;
+  updatePresetHighlight();
+  refreshAll();
+}
 
-  if (!name) {
-    days       = ALL_DAYS;
-    inputData  = ALL_INPUT;
-    outputData = ALL_OUTPUT;
-    costData   = ALL_COST;
-    pieLables  = PROJ_LABELS;
-    pieCosts   = PROJ_COSTS;
-    wkLabels   = WEEKLY_LABELS;
-    wkCosts    = WEEKLY_COSTS;
-    mdLabels   = MODEL_LABELS;
-    mdCosts    = MODEL_COSTS;
-    renderHeatmap(HEATMAP_DATA);
+function applyPreset(days) {
+  const to = new Date();
+  document.getElementById('dateTo').value = to.toISOString().slice(0, 10);
+  if (days === 0) {
+    document.getElementById('dateFrom').value = DATA_MIN_DATE;
   } else {
-    const p = ALL_PROJECT_DATA.find(x => x.name === name);
-    if (!p) return;
-    days       = ALL_DAYS;
-    inputData  = ALL_DAYS.map(d => (p.dailyStats[d] || {}).inputTokens  || 0);
-    outputData = ALL_DAYS.map(d => (p.dailyStats[d] || {}).outputTokens || 0);
-    costData   = ALL_DAYS.map(d => +((p.dailyStats[d] || {}).costUSD    || 0).toFixed(4));
-    pieLables  = [name];
-    pieCosts   = [+p.costUSD.toFixed(4)];
-    // Weekly for this project
-    const projWks = Object.keys(p.weeklyStats || {}).sort().slice(-12);
-    wkLabels   = projWks;
-    wkCosts    = projWks.map(w => +p.weeklyStats[w].costUSD.toFixed(4));
-    // Model for this project
-    mdLabels   = (p.modelBreakdown || []).map(m => m.model.split('-').slice(-2).join('-'));
-    mdCosts    = (p.modelBreakdown || []).map(m => +m.costUSD.toFixed(4));
+    const from = new Date(to - days * 86400000);
+    document.getElementById('dateFrom').value = from.toISOString().slice(0, 10);
+  }
+  dateFrom = document.getElementById('dateFrom').value || null;
+  dateTo   = document.getElementById('dateTo').value   || null;
+  updatePresetHighlight();
+  refreshAll();
+}
+
+function updatePresetHighlight() {
+  const from = dateFrom, to = dateTo;
+  const today = new Date().toISOString().slice(0, 10);
+  const diff  = (from && to)
+    ? Math.round((new Date(to) - new Date(from)) / 86400000)
+    : null;
+  document.querySelectorAll('.preset-pill').forEach(el => {
+    const d = el.textContent === 'All' ? 0 : parseInt(el.textContent);
+    if (el.textContent === 'All') {
+      el.classList.toggle('active', from === DATA_MIN_DATE && to >= today);
+    } else {
+      el.classList.toggle('active', to === today && diff === d);
+    }
+  });
+}
+
+// â”€â”€â”€ Central refresh function â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function getWeekKey(dateStr) {
+  const d   = new Date(dateStr + 'T12:00:00');
+  const day = d.getDay() || 7;
+  d.setDate(d.getDate() + 4 - day);
+  const yr  = d.getFullYear();
+  const ys  = new Date(yr, 0, 1);
+  const wk  = Math.ceil((((d - ys) / 86400000) + 1) / 7);
+  return yr + '-W' + String(wk).padStart(2, '0');
+}
+
+function refreshAll() {
+  const from = dateFrom;
+  const to   = dateTo;
+
+  const projects = activeProject
+    ? ALL_PROJECT_DATA.filter(p => p.name === activeProject)
+    : ALL_PROJECT_DATA;
+
+  // â”€â”€ Aggregate KPIs from session summaries â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  let cost = 0, inputTok = 0, outputTok = 0, cacheW = 0, cacheR = 0;
+  let turns = 0, sessions = 0;
+  const activeDaysSet = new Set();
+  const durations = [];
+  const modelCostMap = {};
+  const projCostMap  = {};
+  const weekCostMap  = {};
+
+  for (const p of projects) {
+    for (const s of (p.sessionsSummary || [])) {
+      if (!s.date) continue;
+      if (from && s.date < from) continue;
+      if (to   && s.date > to)   continue;
+      cost      += s.costUSD;
+      inputTok  += s.inputTokens;
+      outputTok += s.outputTokens;
+      cacheW    += s.cacheWriteTokens;
+      cacheR    += s.cacheReadTokens;
+      turns     += s.turnCount;
+      sessions++;
+      activeDaysSet.add(s.date);
+      if (s.durationMins > 0) durations.push(s.durationMins);
+      if (s.model) modelCostMap[s.model] = (modelCostMap[s.model] || 0) + s.costUSD;
+      projCostMap[p.name] = (projCostMap[p.name] || 0) + s.costUSD;
+      const wk = getWeekKey(s.date);
+      weekCostMap[wk] = (weekCostMap[wk] || 0) + s.costUSD;
+    }
   }
 
-  tokenChart.data.labels           = days;
-  tokenChart.data.datasets[0].data = inputData;
-  tokenChart.data.datasets[1].data = outputData;
+  const avgDur    = durations.length ? Math.round(durations.reduce((a,b)=>a+b,0)/durations.length) : 0;
+  const longest   = durations.length ? Math.max(...durations) : 0;
+  const cacheHit  = (inputTok + cacheR) > 0 ? cacheR / (inputTok + cacheR) * 100 : 0;
+  const cptVal    = turns > 0 ? cost / turns : 0;
+  const oiRatio   = inputTok > 0 ? outputTok / inputTok : 0;
+
+  updateKPIs({
+    costUSD: cost, sessions, inputTokens: inputTok, outputTokens: outputTok,
+    cacheWriteTokens: cacheW, cacheReadTokens: cacheR,
+    cacheHitRate: cacheHit, costPerTurn: cptVal, outputInputRatio: oiRatio,
+    avgSessionDurationMins: avgDur, longestSessionMins: longest,
+    activeDays: activeDaysSet.size, totalTurns: turns,
+  });
+
+  // â”€â”€ Charts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Daily charts: filter ALL_DAYS by date range, then merge dailyStats for selected projects
+  const filtDays = ALL_DAYS.filter(d => (!from || d >= from) && (!to || d <= to));
+  const dInput = {}, dOutput = {}, dCost = {};
+  for (const p of projects) {
+    for (const d of filtDays) {
+      const ds = p.dailyStats[d] || {};
+      dInput[d]  = (dInput[d]  || 0) + (ds.inputTokens  || 0);
+      dOutput[d] = (dOutput[d] || 0) + (ds.outputTokens || 0);
+      dCost[d]   = (dCost[d]   || 0) + (ds.costUSD      || 0);
+    }
+  }
+
+  tokenChart.data.labels           = filtDays;
+  tokenChart.data.datasets[0].data = filtDays.map(d => dInput[d]  || 0);
+  tokenChart.data.datasets[1].data = filtDays.map(d => dOutput[d] || 0);
   tokenChart.update();
 
-  costChart.data.labels           = days;
-  costChart.data.datasets[0].data = costData;
+  costChart.data.labels           = filtDays;
+  costChart.data.datasets[0].data = filtDays.map(d => +(dCost[d] || 0).toFixed(4));
   costChart.update();
 
-  projChart.data.labels                      = pieLables;
-  projChart.data.datasets[0].data            = pieCosts;
-  projChart.data.datasets[0].backgroundColor = name ? ['#0a84ff'] : CHART_COLORS;
+  // Project doughnut
+  if (activeProject) {
+    projChart.data.labels                      = [activeProject];
+    projChart.data.datasets[0].data            = [+cost.toFixed(4)];
+    projChart.data.datasets[0].backgroundColor = ['#0a84ff'];
+  } else {
+    const pNames = Object.keys(projCostMap);
+    projChart.data.labels                      = pNames;
+    projChart.data.datasets[0].data            = pNames.map(n => +projCostMap[n].toFixed(4));
+    projChart.data.datasets[0].backgroundColor = CHART_COLORS;
+  }
   projChart.update();
 
-  weeklyChart.data.labels           = wkLabels;
-  weeklyChart.data.datasets[0].data = wkCosts;
+  // Weekly chart: last 12 weeks in range
+  const filtWks = Object.keys(weekCostMap).sort().slice(-12);
+  weeklyChart.data.labels           = filtWks;
+  weeklyChart.data.datasets[0].data = filtWks.map(w => +weekCostMap[w].toFixed(4));
   weeklyChart.update();
 
-  modelChart.data.labels           = mdLabels;
-  modelChart.data.datasets[0].data = mdCosts;
+  // Model chart
+  const mdNames = Object.keys(modelCostMap).sort((a,b) => modelCostMap[b] - modelCostMap[a]);
+  modelChart.data.labels           = mdNames.map(m => m.split('-').slice(-2).join('-'));
+  modelChart.data.datasets[0].data = mdNames.map(m => +modelCostMap[m].toFixed(4));
   modelChart.update();
+
+  // Session table and count
+  applyFilters();
 }
 
 function updateKPIs(d) {
@@ -1943,7 +2069,7 @@ function updateKPIs(d) {
   document.getElementById('kpiOutput').textContent   = fmtK(d.outputTokens);
   document.getElementById('kpiCacheW').textContent   = fmtK(d.cacheWriteTokens);
   document.getElementById('kpiCacheR').textContent   = fmtK(d.cacheReadTokens);
-  // Row 2 — efficiency
+  // Row 2 â€” efficiency
   const cacheHit = d.cacheHitRate !== undefined
     ? d.cacheHitRate
     : ((d.inputTokens + d.cacheReadTokens) > 0 ? d.cacheReadTokens / (d.inputTokens + d.cacheReadTokens) * 100 : 0);
@@ -1951,21 +2077,25 @@ function updateKPIs(d) {
   const costPerTurn = d.costPerTurn !== undefined ? d.costPerTurn : (turns > 0 ? d.costUSD / turns : 0);
   const oiRatio = d.outputInputRatio !== undefined ? d.outputInputRatio : (d.inputTokens > 0 ? d.outputTokens / d.inputTokens : 0);
   document.getElementById('kpiCacheHit').textContent    = (+cacheHit).toFixed(1) + '%';
-  document.getElementById('kpiCostPerTurn').textContent = costPerTurn > 0 ? '$' + (+costPerTurn).toFixed(4) : '—';
-  document.getElementById('kpiOIRatio').textContent     = oiRatio > 0 ? (+oiRatio).toFixed(2) : '—';
-  document.getElementById('kpiAvgDur').textContent      = d.avgSessionDurationMins > 0 ? d.avgSessionDurationMins + 'm' : '—';
+  document.getElementById('kpiCostPerTurn').textContent = costPerTurn > 0 ? '$' + (+costPerTurn).toFixed(4) : 'â€”';
+  document.getElementById('kpiOIRatio').textContent     = oiRatio > 0 ? (+oiRatio).toFixed(2) : 'â€”';
+  document.getElementById('kpiAvgDur').textContent      = d.avgSessionDurationMins > 0 ? d.avgSessionDurationMins + 'm' : 'â€”';
   document.getElementById('kpiActiveDays').textContent  = String(d.activeDays || 0);
-  document.getElementById('kpiLongest').textContent     = d.longestSessionMins > 0 ? d.longestSessionMins + 'm' : '—';
+  document.getElementById('kpiLongest').textContent     = d.longestSessionMins > 0 ? d.longestSessionMins + 'm' : 'â€”';
 }
 
-// ─── Session filtering ────────────────────────────────────────────────────────
+// â”€â”€â”€ Session filtering â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function applyFilters() {
-  const q = document.getElementById('sessionFilter').value.toLowerCase();
+  const q    = document.getElementById('sessionFilter').value.toLowerCase();
+  const from = dateFrom;
+  const to   = dateTo;
   let visible = 0;
   document.querySelectorAll('#sessionBody tr').forEach(r => {
     const projMatch = !activeProject || r.dataset.project === activeProject;
+    const dateVal   = r.dataset.date || '';
+    const dateMatch = (!from || dateVal >= from) && (!to || dateVal <= to);
     const textMatch = !q || r.innerText.toLowerCase().includes(q);
-    const show = projMatch && textMatch;
+    const show = projMatch && dateMatch && textMatch;
     r.style.display = show ? '' : 'none';
     if (show) visible++;
   });
@@ -1981,7 +2111,10 @@ function updateSessionCount(n) {
 }
 
 // Init
-updateSessionCount();
+dateFrom = DATA_MIN_DATE || null;
+dateTo   = DATA_MAX_DATE || null;
+updatePresetHighlight();
+refreshAll();
 </script>
 </body>
 </html>

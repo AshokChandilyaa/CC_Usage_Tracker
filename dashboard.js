@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-// ─── CLI args ────────────────────────────────────────────────────────────────
+// â”€â”€â”€ CLI args â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const args = process.argv.slice(2);
 function getArg(flag, def) {
   const i = args.indexOf(flag);
@@ -20,7 +20,7 @@ const PROJECTS_DIR = getArg('--projects-dir', path.join(os.homedir(), '.claude',
 const OUTPUT_FILE  = getArg('--output', path.join(__dirname, 'dashboard.html'));
 const AUTO_OPEN    = args.includes('--open');
 
-// ─── Anthropic Pricing (per 1M tokens)  ──────────────────────────────────────
+// â”€â”€â”€ Anthropic Pricing (per 1M tokens)  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Source: https://www.anthropic.com/pricing  (update as needed)
 const PRICING = {
   default: { input: 3.00, output: 15.00, cacheWrite: 3.75, cacheRead: 0.30 },
@@ -62,9 +62,9 @@ function getWeekNumber(d) {
   return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
 }
 
-// ─── Scan and aggregate ───────────────────────────────────────────────────────
+// â”€â”€â”€ Scan and aggregate â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function decodeProjectName(dirName) {
-  // e.g. "C--Users-AG192-source-repos-Beca-Proposal-Writer" → "Beca-Proposal-Writer"
+  // e.g. "C--Users-AG192-source-repos-Beca-Proposal-Writer" â†’ "Beca-Proposal-Writer"
   // Strip the drive/user prefix, keep the meaningful tail
   let name = dirName
     .replace(/^[A-Za-z]--Users-[^-]+-/, '') // remove C--Users-<user>-
@@ -294,7 +294,7 @@ for (const projDir of projectDirs) {
   }
 }
 
-// ─── Compute totals ───────────────────────────────────────────────────────────
+// â”€â”€â”€ Compute totals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 let totalCost = 0, totalInput = 0, totalOutput = 0, totalCacheWrite = 0, totalCacheRead = 0;
 const projectList = Object.values(projects).sort((a, b) => b.totalCostUSD - a.totalCostUSD);
 
@@ -345,10 +345,10 @@ console.log(`Total estimated cost: $${totalCost.toFixed(4)}`);
 console.log(`Total input tokens:   ${totalInput.toLocaleString()}`);
 console.log(`Total output tokens:  ${totalOutput.toLocaleString()}`);
 
-// ─── HTML generation ──────────────────────────────────────────────────────────
+// â”€â”€â”€ HTML generation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const fmtCost  = v => `$${v.toFixed(4)}`;
 const fmtK     = v => v >= 1_000_000 ? `${(v/1_000_000).toFixed(2)}M` : v >= 1_000 ? `${(v/1_000).toFixed(1)}K` : String(v);
-const fmtDate  = d => d ? d.toLocaleDateString('en-NZ', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+const fmtDate  = d => d ? d.toLocaleDateString('en-NZ', { day:'2-digit', month:'short', year:'numeric' }) : 'â€”';
 const fmtPct   = (v, t) => t ? `${((v/t)*100).toFixed(1)}%` : '0%';
 const escHtml  = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
@@ -362,12 +362,13 @@ for (const p of projectList) {
 allSessions.sort((a, b) => b.costUSD - a.costUSD);
 
 const sessionRows = allSessions.slice(0, 500).map(s => {
-  const start = s.startTime ? s.startTime.toLocaleString('en-NZ') : '—';
-  const dur   = s.durationMins > 0 ? `${s.durationMins}m` : '—';
-  return `<tr data-project="${escHtml(s.projectName)}">
-    <td class="mono small">${escHtml(s.id.slice(0,8))}…</td>
+  const start = s.startTime ? s.startTime.toLocaleString('en-NZ') : 'â€”';
+  const dur   = s.durationMins > 0 ? `${s.durationMins}m` : 'â€”';
+  const dateKey = s.startTime ? s.startTime.toISOString().slice(0, 10) : '';
+  return `<tr data-project="${escHtml(s.projectName)}" data-date="${dateKey}">
+    <td class="mono small">${escHtml(s.id.slice(0,8))}â€¦</td>
     <td>${escHtml(s.projectName)}</td>
-    <td class="mono small">${escHtml(s.model || '—')}</td>
+    <td class="mono small">${escHtml(s.model || 'â€”')}</td>
     <td class="right">${fmtK(s.inputTokens)}</td>
     <td class="right">${fmtK(s.outputTokens)}</td>
     <td class="right">${fmtK(s.cacheWriteTokens)}</td>
@@ -386,10 +387,10 @@ const projectRows = projectList.map(p => {
     <td class="right cost">${fmtCost(p.totalCostUSD)}</td>
     <td class="right">${fmtPct(p.totalCostUSD, totalCost)}</td>
     <td class="right">${p.cacheHitRate.toFixed(1)}%</td>
-    <td class="right">${p.costPerTurn > 0 ? '$' + p.costPerTurn.toFixed(4) : '—'}</td>
-    <td class="right">${p.avgSessionDurationMins > 0 ? p.avgSessionDurationMins + 'm' : '—'}</td>
+    <td class="right">${p.costPerTurn > 0 ? '$' + p.costPerTurn.toFixed(4) : 'â€”'}</td>
+    <td class="right">${p.avgSessionDurationMins > 0 ? p.avgSessionDurationMins + 'm' : 'â€”'}</td>
     <td class="right">${p.activeDays}</td>
-    <td class="right">${p.daysSinceLastSession !== null ? p.daysSinceLastSession + 'd' : '—'}</td>
+    <td class="right">${p.daysSinceLastSession !== null ? p.daysSinceLastSession + 'd' : 'â€”'}</td>
     <td class="small">${fmtDate(p.lastSeen)}</td>
   </tr>`;
 }).join('\n');
@@ -410,6 +411,17 @@ const projectData = JSON.stringify(projectList.map(p => ({
   dailyStats: p.dailyStats || {},
   weeklyStats: p.weeklyStats || {},
   modelBreakdown: p.modelBreakdown || [],
+  sessionsSummary: p.sessions.map(s => ({
+    date: s.startTime ? s.startTime.toISOString().slice(0, 10) : null,
+    costUSD: s.costUSD,
+    turnCount: s.turnCount,
+    inputTokens: s.inputTokens,
+    outputTokens: s.outputTokens,
+    cacheWriteTokens: s.cacheWriteTokens,
+    cacheReadTokens: s.cacheReadTokens,
+    durationMins: s.durationMins || 0,
+    model: s.model || null,
+  })),
   cacheHitRate: +p.cacheHitRate.toFixed(2),
   costPerTurn: +p.costPerTurn.toFixed(6),
   outputInputRatio: +p.outputInputRatio.toFixed(3),
@@ -453,8 +465,8 @@ const globalTurns    = allSessions.reduce((s, x) => s + x.turnCount, 0);
 const globalCacheHit = (totalInput + totalCacheRead) > 0
   ? (totalCacheRead / (totalInput + totalCacheRead) * 100).toFixed(1)
   : '0.0';
-const globalCptStr   = globalTurns > 0 ? '$' + (totalCost / globalTurns).toFixed(4) : '—';
-const globalOIRatio  = totalInput > 0 ? (totalOutput / totalInput).toFixed(2) : '—';
+const globalCptStr   = globalTurns > 0 ? '$' + (totalCost / globalTurns).toFixed(4) : 'â€”';
+const globalOIRatio  = totalInput > 0 ? (totalOutput / totalInput).toFixed(2) : 'â€”';
 const withDurAll     = allSessions.filter(s => s.durationMins > 0);
 const globalAvgDur   = withDurAll.length
   ? Math.round(withDurAll.reduce((s, x) => s + x.durationMins, 0) / withDurAll.length)
@@ -466,7 +478,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claude Code — Token &amp; Cost Dashboard</title>
+<title>Claude Code â€” Token &amp; Cost Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"><\/script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -515,6 +527,16 @@ const html = `<!DOCTYPE html>
   input[type=text]:focus { border-color: #0a84ff; }
   .filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .filter-row label { font-size: 12px; color: #6e6e73; }
+  /* Date range filter */
+  .date-sep { width: 1px; height: 28px; background: #d2d2d7; margin: 0 4px; }
+  .date-range { display: flex; align-items: center; gap: 8px; }
+  .date-range label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6e6e73; white-space: nowrap; }
+  input[type=date] { padding: 6px 10px; border: 1px solid #d2d2d7; border-radius: 8px; font-size: 13px; font-family: inherit; color: #1d1d1f; background: #f5f5f7; outline: none; cursor: pointer; }
+  input[type=date]:focus { border-color: #0a84ff; background: #fff; }
+  .preset-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .preset-pill { padding: 5px 11px; border-radius: 20px; font-size: 12px; border: 1px solid #d2d2d7; background: #f5f5f7; color: #444; cursor: pointer; white-space: nowrap; transition: all .15s; }
+  .preset-pill:hover { border-color: #0a84ff; color: #0a84ff; }
+  .preset-pill.active { background: #0a84ff; border-color: #0a84ff; color: #fff; }
   /* Second KPI row */
   .kpi-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 16px; margin-bottom: 28px; }
   .kpi.secondary .value { font-size: 22px; color: #34c759; }
@@ -537,21 +559,36 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>🤖 Claude Code — Token &amp; Cost Dashboard</h1>
+  <h1>ðŸ¤– Claude Code â€” Token &amp; Cost Dashboard</h1>
   <span>Generated: ${generatedAt}</span>
 </header>
 <div class="container">
 
   <!-- Active project banner -->
-  <div id="activeBanner">Viewing: <strong id="activeBannerName"></strong><span onclick="selectProject(null)" title="Clear filter">×</span></div>
+  <div id="activeBanner">Viewing: <strong id="activeBannerName"></strong><span onclick="selectProject(null)" title="Clear filter">Ã—</span></div>
 
-  <!-- Project dropdown -->
-  <div class="proj-filter-bar">
-    <label for="projSelect">Project:</label>
-    <select id="projSelect" onchange="selectProject(this.value || null)">
-      <option value="">All Projects (${projectList.length})</option>
-      ${projectList.map(p => `<option value="${escHtml(p.name)}">${escHtml(p.name)} — ${fmtCost(p.totalCostUSD)} (${p.sessions.length} sessions)</option>`).join('\n      ')}
-    </select>
+  <!-- Filter bar: project + date range -->
+  <div class="proj-filter-bar" style="flex-wrap:wrap;gap:14px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <label for="projSelect">Project:</label>
+      <select id="projSelect" onchange="selectProject(this.value || null)">
+        <option value="">All Projects (${projectList.length})</option>
+        ${projectList.map(p => `<option value="${escHtml(p.name)}">${escHtml(p.name)} â€” ${fmtCost(p.totalCostUSD)} (${p.sessions.length} sessions)</option>`).join('\n        ')}
+      </select>
+    </div>
+    <div class="date-sep"></div>
+    <div class="date-range">
+      <label>From:</label>
+      <input type="date" id="dateFrom" onchange="onDateChange()">
+      <label>To:</label>
+      <input type="date" id="dateTo" onchange="onDateChange()">
+    </div>
+    <div class="preset-pills">
+      <span class="preset-pill" onclick="applyPreset(7)">7d</span>
+      <span class="preset-pill" onclick="applyPreset(30)">30d</span>
+      <span class="preset-pill" onclick="applyPreset(90)">90d</span>
+      <span class="preset-pill" onclick="applyPreset(0)">All</span>
+    </div>
   </div>
 
   <!-- KPI row 1 -->
@@ -569,9 +606,9 @@ const html = `<!DOCTYPE html>
     <div class="kpi secondary"><div class="label">Cache Hit Rate</div><div class="value" id="kpiCacheHit">${globalCacheHit}%</div></div>
     <div class="kpi secondary"><div class="label">Cost / Turn</div><div class="value" id="kpiCostPerTurn">${globalCptStr}</div></div>
     <div class="kpi secondary"><div class="label">Output / Input</div><div class="value" id="kpiOIRatio">${globalOIRatio}</div></div>
-    <div class="kpi secondary"><div class="label">Avg Session</div><div class="value" id="kpiAvgDur">${globalAvgDur > 0 ? globalAvgDur + 'm' : '—'}</div></div>
+    <div class="kpi secondary"><div class="label">Avg Session</div><div class="value" id="kpiAvgDur">${globalAvgDur > 0 ? globalAvgDur + 'm' : 'â€”'}</div></div>
     <div class="kpi secondary"><div class="label">Active Days</div><div class="value" id="kpiActiveDays">${sortedDays.length}</div></div>
-    <div class="kpi secondary"><div class="label">Longest Session</div><div class="value" id="kpiLongest">${globalLongest > 0 ? globalLongest + 'm' : '—'}</div></div>
+    <div class="kpi secondary"><div class="label">Longest Session</div><div class="value" id="kpiLongest">${globalLongest > 0 ? globalLongest + 'm' : 'â€”'}</div></div>
   </div>
 
   <!-- Charts row 1: tokens + project split -->
@@ -605,7 +642,7 @@ const html = `<!DOCTYPE html>
       <div style="position:relative;height:200px;"><canvas id="modelChart"></canvas></div>
     </div>
     <div class="section" style="margin-bottom:0">
-      <h2>Peak Usage Heatmap <span style="font-weight:400;color:#6e6e73;font-size:11px;">cost intensity · hour of day × day of week</span></h2>
+      <h2>Peak Usage Heatmap <span style="font-weight:400;color:#6e6e73;font-size:11px;">cost intensity Â· hour of day Ã— day of week</span></h2>
       <div class="heatmap-wrap" id="heatmapContainer" style="margin-top:8px"></div>
     </div>
   </div>
@@ -636,7 +673,7 @@ const html = `<!DOCTYPE html>
 
   <!-- Projects table -->
   <div class="section">
-    <h2>Projects <small style="font-weight:400;color:#6e6e73;font-size:12px;">— click a row to filter</small></h2>
+    <h2>Projects <small style="font-weight:400;color:#6e6e73;font-size:12px;">â€” click a row to filter</small></h2>
     <div class="table-wrap">
       <table id="projTable">
         <thead><tr>
@@ -661,7 +698,7 @@ const html = `<!DOCTYPE html>
     <h2>Sessions <span id="sessionCount" style="font-weight:400;color:#6e6e73;font-size:12px;"></span></h2>
     <div class="filter-row">
       <label>Search:</label>
-      <input type="text" id="sessionFilter" placeholder="session id, model…" oninput="applyFilters()">
+      <input type="text" id="sessionFilter" placeholder="session id, modelâ€¦" oninput="applyFilters()">
     </div>
     <div class="table-wrap">
       <table id="sessionTable">
@@ -687,7 +724,12 @@ const html = `<!DOCTYPE html>
 </div>
 
 <script>
-// ─── Charts (stored for later updates) ────────────────────────────────────────────────────
+// â”€â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+let activeProject = null; // null = all
+let dateFrom = null;      // 'YYYY-MM-DD' or null
+let dateTo   = null;      // 'YYYY-MM-DD' or null
+
+// â”€â”€â”€ Charts (stored for later updates) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const ALL_DAYS   = ${chartLabels};
 const ALL_INPUT  = ${chartInput};
 const ALL_OUTPUT = ${chartOutput};
@@ -755,7 +797,7 @@ const modelChart = new Chart(document.getElementById('modelChart'), {
   }
 });
 
-// ─── Heatmap ────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Heatmap â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function renderHeatmap(matrix) {
   const days  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const maxVal = Math.max(...matrix.flat(), 0.0001);
@@ -771,7 +813,7 @@ function renderHeatmap(matrix) {
     for (let h = 0; h < 24; h++) {
       const val = matrix[d][h];
       const alpha = (0.04 + (val / maxVal) * 0.96).toFixed(2);
-      html += \`<div class="heatmap-cell" style="background:rgba(10,132,255,\${alpha})" title="\${days[d]} \${h}:00 — $\${val.toFixed(3)}"></div>\`;
+      html += \`<div class="heatmap-cell" style="background:rgba(10,132,255,\${alpha})" title="\${days[d]} \${h}:00 â€” $\${val.toFixed(3)}"></div>\`;
     }
   }
   html += '</div>';
@@ -779,8 +821,20 @@ function renderHeatmap(matrix) {
 }
 renderHeatmap(HEATMAP_DATA);
 
-// ─── Data ────────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const ALL_PROJECT_DATA = ${projectData};
+
+// â”€â”€â”€ Date bounds â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const DATA_MIN_DATE = ALL_DAYS.length ? ALL_DAYS[0] : '';
+const DATA_MAX_DATE = ALL_DAYS.length ? ALL_DAYS[ALL_DAYS.length - 1] : '';
+(function initDateInputs() {
+  document.getElementById('dateFrom').value = DATA_MIN_DATE;
+  document.getElementById('dateTo').value   = DATA_MAX_DATE;
+  document.getElementById('dateFrom').min   = DATA_MIN_DATE;
+  document.getElementById('dateFrom').max   = DATA_MAX_DATE;
+  document.getElementById('dateTo').min     = DATA_MIN_DATE;
+  document.getElementById('dateTo').max     = DATA_MAX_DATE;
+})();
 
 // Totals for "all" view
 const TOTALS = {
@@ -799,9 +853,7 @@ const TOTALS = {
   activeDays: ${sortedDays.length},
 };
 
-let activeProject = null; // null = all
-
-// ─── Project selection ───────────────────────────────────────────────────────
+// â”€â”€â”€ Project selection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function selectProject(name) {
   activeProject = name;
 
@@ -823,74 +875,160 @@ function selectProject(name) {
     banner.style.display = 'none';
   }
 
-  // KPIs
-  if (!name) {
-    updateKPIs(TOTALS);
-  } else {
-    const p = ALL_PROJECT_DATA.find(x => x.name === name);
-    if (p) updateKPIs(p);
-  }
-
-  applyFilters();
-  updateSessionCount();
-  updateCharts(name);
+  refreshAll();
 }
 
-function updateCharts(name) {
-  let days, inputData, outputData, costData, pieLables, pieCosts;
-  let wkLabels, wkCosts, mdLabels, mdCosts;
+// â”€â”€â”€ Date range helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function onDateChange() {
+  dateFrom = document.getElementById('dateFrom').value || null;
+  dateTo   = document.getElementById('dateTo').value   || null;
+  updatePresetHighlight();
+  refreshAll();
+}
 
-  if (!name) {
-    days       = ALL_DAYS;
-    inputData  = ALL_INPUT;
-    outputData = ALL_OUTPUT;
-    costData   = ALL_COST;
-    pieLables  = PROJ_LABELS;
-    pieCosts   = PROJ_COSTS;
-    wkLabels   = WEEKLY_LABELS;
-    wkCosts    = WEEKLY_COSTS;
-    mdLabels   = MODEL_LABELS;
-    mdCosts    = MODEL_COSTS;
-    renderHeatmap(HEATMAP_DATA);
+function applyPreset(days) {
+  const to = new Date();
+  document.getElementById('dateTo').value = to.toISOString().slice(0, 10);
+  if (days === 0) {
+    document.getElementById('dateFrom').value = DATA_MIN_DATE;
   } else {
-    const p = ALL_PROJECT_DATA.find(x => x.name === name);
-    if (!p) return;
-    days       = ALL_DAYS;
-    inputData  = ALL_DAYS.map(d => (p.dailyStats[d] || {}).inputTokens  || 0);
-    outputData = ALL_DAYS.map(d => (p.dailyStats[d] || {}).outputTokens || 0);
-    costData   = ALL_DAYS.map(d => +((p.dailyStats[d] || {}).costUSD    || 0).toFixed(4));
-    pieLables  = [name];
-    pieCosts   = [+p.costUSD.toFixed(4)];
-    // Weekly for this project
-    const projWks = Object.keys(p.weeklyStats || {}).sort().slice(-12);
-    wkLabels   = projWks;
-    wkCosts    = projWks.map(w => +p.weeklyStats[w].costUSD.toFixed(4));
-    // Model for this project
-    mdLabels   = (p.modelBreakdown || []).map(m => m.model.split('-').slice(-2).join('-'));
-    mdCosts    = (p.modelBreakdown || []).map(m => +m.costUSD.toFixed(4));
+    const from = new Date(to - days * 86400000);
+    document.getElementById('dateFrom').value = from.toISOString().slice(0, 10);
+  }
+  dateFrom = document.getElementById('dateFrom').value || null;
+  dateTo   = document.getElementById('dateTo').value   || null;
+  updatePresetHighlight();
+  refreshAll();
+}
+
+function updatePresetHighlight() {
+  const from = dateFrom, to = dateTo;
+  const today = new Date().toISOString().slice(0, 10);
+  const diff  = (from && to)
+    ? Math.round((new Date(to) - new Date(from)) / 86400000)
+    : null;
+  document.querySelectorAll('.preset-pill').forEach(el => {
+    const d = el.textContent === 'All' ? 0 : parseInt(el.textContent);
+    if (el.textContent === 'All') {
+      el.classList.toggle('active', from === DATA_MIN_DATE && to >= today);
+    } else {
+      el.classList.toggle('active', to === today && diff === d);
+    }
+  });
+}
+
+// â”€â”€â”€ Central refresh function â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function getWeekKey(dateStr) {
+  const d   = new Date(dateStr + 'T12:00:00');
+  const day = d.getDay() || 7;
+  d.setDate(d.getDate() + 4 - day);
+  const yr  = d.getFullYear();
+  const ys  = new Date(yr, 0, 1);
+  const wk  = Math.ceil((((d - ys) / 86400000) + 1) / 7);
+  return yr + '-W' + String(wk).padStart(2, '0');
+}
+
+function refreshAll() {
+  const from = dateFrom;
+  const to   = dateTo;
+
+  const projects = activeProject
+    ? ALL_PROJECT_DATA.filter(p => p.name === activeProject)
+    : ALL_PROJECT_DATA;
+
+  // â”€â”€ Aggregate KPIs from session summaries â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  let cost = 0, inputTok = 0, outputTok = 0, cacheW = 0, cacheR = 0;
+  let turns = 0, sessions = 0;
+  const activeDaysSet = new Set();
+  const durations = [];
+  const modelCostMap = {};
+  const projCostMap  = {};
+  const weekCostMap  = {};
+
+  for (const p of projects) {
+    for (const s of (p.sessionsSummary || [])) {
+      if (!s.date) continue;
+      if (from && s.date < from) continue;
+      if (to   && s.date > to)   continue;
+      cost      += s.costUSD;
+      inputTok  += s.inputTokens;
+      outputTok += s.outputTokens;
+      cacheW    += s.cacheWriteTokens;
+      cacheR    += s.cacheReadTokens;
+      turns     += s.turnCount;
+      sessions++;
+      activeDaysSet.add(s.date);
+      if (s.durationMins > 0) durations.push(s.durationMins);
+      if (s.model) modelCostMap[s.model] = (modelCostMap[s.model] || 0) + s.costUSD;
+      projCostMap[p.name] = (projCostMap[p.name] || 0) + s.costUSD;
+      const wk = getWeekKey(s.date);
+      weekCostMap[wk] = (weekCostMap[wk] || 0) + s.costUSD;
+    }
   }
 
-  tokenChart.data.labels           = days;
-  tokenChart.data.datasets[0].data = inputData;
-  tokenChart.data.datasets[1].data = outputData;
+  const avgDur    = durations.length ? Math.round(durations.reduce((a,b)=>a+b,0)/durations.length) : 0;
+  const longest   = durations.length ? Math.max(...durations) : 0;
+  const cacheHit  = (inputTok + cacheR) > 0 ? cacheR / (inputTok + cacheR) * 100 : 0;
+  const cptVal    = turns > 0 ? cost / turns : 0;
+  const oiRatio   = inputTok > 0 ? outputTok / inputTok : 0;
+
+  updateKPIs({
+    costUSD: cost, sessions, inputTokens: inputTok, outputTokens: outputTok,
+    cacheWriteTokens: cacheW, cacheReadTokens: cacheR,
+    cacheHitRate: cacheHit, costPerTurn: cptVal, outputInputRatio: oiRatio,
+    avgSessionDurationMins: avgDur, longestSessionMins: longest,
+    activeDays: activeDaysSet.size, totalTurns: turns,
+  });
+
+  // â”€â”€ Charts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Daily charts: filter ALL_DAYS by date range, then merge dailyStats for selected projects
+  const filtDays = ALL_DAYS.filter(d => (!from || d >= from) && (!to || d <= to));
+  const dInput = {}, dOutput = {}, dCost = {};
+  for (const p of projects) {
+    for (const d of filtDays) {
+      const ds = p.dailyStats[d] || {};
+      dInput[d]  = (dInput[d]  || 0) + (ds.inputTokens  || 0);
+      dOutput[d] = (dOutput[d] || 0) + (ds.outputTokens || 0);
+      dCost[d]   = (dCost[d]   || 0) + (ds.costUSD      || 0);
+    }
+  }
+
+  tokenChart.data.labels           = filtDays;
+  tokenChart.data.datasets[0].data = filtDays.map(d => dInput[d]  || 0);
+  tokenChart.data.datasets[1].data = filtDays.map(d => dOutput[d] || 0);
   tokenChart.update();
 
-  costChart.data.labels           = days;
-  costChart.data.datasets[0].data = costData;
+  costChart.data.labels           = filtDays;
+  costChart.data.datasets[0].data = filtDays.map(d => +(dCost[d] || 0).toFixed(4));
   costChart.update();
 
-  projChart.data.labels                      = pieLables;
-  projChart.data.datasets[0].data            = pieCosts;
-  projChart.data.datasets[0].backgroundColor = name ? ['#0a84ff'] : CHART_COLORS;
+  // Project doughnut
+  if (activeProject) {
+    projChart.data.labels                      = [activeProject];
+    projChart.data.datasets[0].data            = [+cost.toFixed(4)];
+    projChart.data.datasets[0].backgroundColor = ['#0a84ff'];
+  } else {
+    const pNames = Object.keys(projCostMap);
+    projChart.data.labels                      = pNames;
+    projChart.data.datasets[0].data            = pNames.map(n => +projCostMap[n].toFixed(4));
+    projChart.data.datasets[0].backgroundColor = CHART_COLORS;
+  }
   projChart.update();
 
-  weeklyChart.data.labels           = wkLabels;
-  weeklyChart.data.datasets[0].data = wkCosts;
+  // Weekly chart: last 12 weeks in range
+  const filtWks = Object.keys(weekCostMap).sort().slice(-12);
+  weeklyChart.data.labels           = filtWks;
+  weeklyChart.data.datasets[0].data = filtWks.map(w => +weekCostMap[w].toFixed(4));
   weeklyChart.update();
 
-  modelChart.data.labels           = mdLabels;
-  modelChart.data.datasets[0].data = mdCosts;
+  // Model chart
+  const mdNames = Object.keys(modelCostMap).sort((a,b) => modelCostMap[b] - modelCostMap[a]);
+  modelChart.data.labels           = mdNames.map(m => m.split('-').slice(-2).join('-'));
+  modelChart.data.datasets[0].data = mdNames.map(m => +modelCostMap[m].toFixed(4));
   modelChart.update();
+
+  // Session table and count
+  applyFilters();
 }
 
 function updateKPIs(d) {
@@ -901,7 +1039,7 @@ function updateKPIs(d) {
   document.getElementById('kpiOutput').textContent   = fmtK(d.outputTokens);
   document.getElementById('kpiCacheW').textContent   = fmtK(d.cacheWriteTokens);
   document.getElementById('kpiCacheR').textContent   = fmtK(d.cacheReadTokens);
-  // Row 2 — efficiency
+  // Row 2 â€” efficiency
   const cacheHit = d.cacheHitRate !== undefined
     ? d.cacheHitRate
     : ((d.inputTokens + d.cacheReadTokens) > 0 ? d.cacheReadTokens / (d.inputTokens + d.cacheReadTokens) * 100 : 0);
@@ -909,21 +1047,25 @@ function updateKPIs(d) {
   const costPerTurn = d.costPerTurn !== undefined ? d.costPerTurn : (turns > 0 ? d.costUSD / turns : 0);
   const oiRatio = d.outputInputRatio !== undefined ? d.outputInputRatio : (d.inputTokens > 0 ? d.outputTokens / d.inputTokens : 0);
   document.getElementById('kpiCacheHit').textContent    = (+cacheHit).toFixed(1) + '%';
-  document.getElementById('kpiCostPerTurn').textContent = costPerTurn > 0 ? '$' + (+costPerTurn).toFixed(4) : '—';
-  document.getElementById('kpiOIRatio').textContent     = oiRatio > 0 ? (+oiRatio).toFixed(2) : '—';
-  document.getElementById('kpiAvgDur').textContent      = d.avgSessionDurationMins > 0 ? d.avgSessionDurationMins + 'm' : '—';
+  document.getElementById('kpiCostPerTurn').textContent = costPerTurn > 0 ? '$' + (+costPerTurn).toFixed(4) : 'â€”';
+  document.getElementById('kpiOIRatio').textContent     = oiRatio > 0 ? (+oiRatio).toFixed(2) : 'â€”';
+  document.getElementById('kpiAvgDur').textContent      = d.avgSessionDurationMins > 0 ? d.avgSessionDurationMins + 'm' : 'â€”';
   document.getElementById('kpiActiveDays').textContent  = String(d.activeDays || 0);
-  document.getElementById('kpiLongest').textContent     = d.longestSessionMins > 0 ? d.longestSessionMins + 'm' : '—';
+  document.getElementById('kpiLongest').textContent     = d.longestSessionMins > 0 ? d.longestSessionMins + 'm' : 'â€”';
 }
 
-// ─── Session filtering ────────────────────────────────────────────────────────
+// â”€â”€â”€ Session filtering â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function applyFilters() {
-  const q = document.getElementById('sessionFilter').value.toLowerCase();
+  const q    = document.getElementById('sessionFilter').value.toLowerCase();
+  const from = dateFrom;
+  const to   = dateTo;
   let visible = 0;
   document.querySelectorAll('#sessionBody tr').forEach(r => {
     const projMatch = !activeProject || r.dataset.project === activeProject;
+    const dateVal   = r.dataset.date || '';
+    const dateMatch = (!from || dateVal >= from) && (!to || dateVal <= to);
     const textMatch = !q || r.innerText.toLowerCase().includes(q);
-    const show = projMatch && textMatch;
+    const show = projMatch && dateMatch && textMatch;
     r.style.display = show ? '' : 'none';
     if (show) visible++;
   });
@@ -939,7 +1081,10 @@ function updateSessionCount(n) {
 }
 
 // Init
-updateSessionCount();
+dateFrom = DATA_MIN_DATE || null;
+dateTo   = DATA_MAX_DATE || null;
+updatePresetHighlight();
+refreshAll();
 <\/script>
 </body>
 </html>`;
