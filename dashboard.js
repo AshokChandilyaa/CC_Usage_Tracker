@@ -4,6 +4,7 @@
  * Scans all Claude Code project sessions and produces a self-contained HTML dashboard.
  *
  * Usage:  node dashboard.js [--projects-dir <path>] [--output <file>] [--open]
+ *         node dashboard.js --serve [--port 3000] [--projects-dir <path>]
  */
 
 const fs = require('fs');
@@ -19,6 +20,8 @@ function getArg(flag, def) {
 const PROJECTS_DIR = getArg('--projects-dir', path.join(os.homedir(), '.claude', 'projects'));
 const OUTPUT_FILE  = getArg('--output', path.join(__dirname, 'dashboard.html'));
 const AUTO_OPEN    = args.includes('--open');
+const SERVE_MODE   = args.includes('--serve');
+const SERVE_PORT   = parseInt(getArg('--port', '3000'), 10);
 
 // â”€â”€â”€ Anthropic Pricing (per 1M tokens)  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Source: https://www.anthropic.com/pricing  (update as needed)
@@ -79,6 +82,8 @@ function slugToPath(dirName) {
   return dirName.replace(/--/g, ':\\').replace(/-(?=[A-Z])/g, '/');
 }
 
+function buildHtml() {
+
 console.log(`Scanning: ${PROJECTS_DIR}`);
 
 const projects = {};   // keyed by project dir name
@@ -87,8 +92,7 @@ const weeklyStats = {}; // keyed by YYYY-WW  (global)
 const hourlyCostMatrix = Array.from({length: 7}, () => Array(24).fill(0)); // [dow][hour]
 
 if (!fs.existsSync(PROJECTS_DIR)) {
-  console.error(`ERROR: Projects directory not found: ${PROJECTS_DIR}`);
-  process.exit(1);
+  throw new Error(`Projects directory not found: ${PROJECTS_DIR}`);
 }
 
 const projectDirs = fs.readdirSync(PROJECTS_DIR, { withFileTypes: true })
@@ -1089,13 +1093,48 @@ refreshAll();
 </body>
 </html>`;
 
-fs.writeFileSync(OUTPUT_FILE, html, 'utf8');
-console.log(`\nDashboard written to: ${OUTPUT_FILE}`);
+  return html;
+}
 
-if (AUTO_OPEN) {
-  const { exec } = require('child_process');
-  const cmd = process.platform === 'win32' ? `start "" "${OUTPUT_FILE}"`
-    : process.platform === 'darwin' ? `open "${OUTPUT_FILE}"`
-    : `xdg-open "${OUTPUT_FILE}"`;
-  exec(cmd);
+// ─── Entry point ─────────────────────────────────────────────────────────────
+if (SERVE_MODE) {
+  const http = require('http');
+  const server = http.createServer((req, res) => {
+    if (req.url !== '/' && req.url !== '/dashboard') {
+      res.writeHead(404); res.end('Not found'); return;
+    }
+    try {
+      const html = buildHtml();
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+                           'Cache-Control': 'no-store' });
+      res.end(html);
+      console.log(`[${new Date().toLocaleTimeString()}] Served fresh dashboard`);
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'text/plain' });
+      res.end('Error building dashboard:\n' + err.stack);
+      console.error('Build error:', err);
+    }
+  });
+  server.listen(SERVE_PORT, '127.0.0.1', () => {
+    const url = `http://localhost:${SERVE_PORT}/`;
+    console.log(`\n🚀 Live dashboard server running at ${url}`);
+    console.log('   Every browser refresh re-scans your Claude sessions.');
+    console.log('   Press Ctrl+C to stop.\n');
+    const { exec } = require('child_process');
+    const cmd = process.platform === 'win32' ? `start "" "${url}"`
+      : process.platform === 'darwin' ? `open "${url}"`
+      : `xdg-open "${url}"`;
+    exec(cmd);
+  });
+} else {
+  const html = buildHtml();
+  fs.writeFileSync(OUTPUT_FILE, html, 'utf8');
+  console.log(`\nDashboard written to: ${OUTPUT_FILE}`);
+  if (AUTO_OPEN) {
+    const { exec } = require('child_process');
+    const cmd = process.platform === 'win32' ? `start "" "${OUTPUT_FILE}"`
+      : process.platform === 'darwin' ? `open "${OUTPUT_FILE}"`
+      : `xdg-open "${OUTPUT_FILE}"`;
+    exec(cmd);
+  }
 }
